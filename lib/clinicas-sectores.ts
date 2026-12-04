@@ -163,7 +163,6 @@ export const SECTORES_CLINICA: SectorClinica[] = [
   },
 ]
 
-export const LICENCIAS_CLINICA = ['Esencial', 'Pro', 'Completa'] as const
 export const PROFESIONALES_CLINICA = ['1', '2–5', '6–15', 'Más de 15'] as const
 
 export function sectorPorSlug(slug: string): SectorClinica | undefined {

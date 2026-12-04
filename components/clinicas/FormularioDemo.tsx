@@ -4,15 +4,15 @@ import Icono from '../Icono'
 import { useRecaptcha } from '../Recaptcha'
 import { track } from '../../lib/track'
 import { CLINICA_ACENTO, CLINICA_ACENTO_TEXTO, CLINICA_DEMO_URL, CLINICA_DEMO_WHATSAPP, waLink } from '../../lib/constants'
-import { LICENCIAS_CLINICA, PROFESIONALES_CLINICA, SECTORES_CLINICA } from '../../lib/clinicas-sectores'
+import { PROFESIONALES_CLINICA, SECTORES_CLINICA } from '../../lib/clinicas-sectores'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const EVENTO = 'clinica-demo'
 export const MENSAJE_ACCESO_DEMO = 'Quiero acceso a la demo'
 
-type Prerelleno = { licencia?: string; mensaje?: string }
+type Prerelleno = { mensaje?: string }
 
-/** Lleva al formulario #demo y, si se indica, preselecciona la licencia o rellena el mensaje. */
+/** Lleva al formulario #demo y, si se indica, rellena el mensaje. */
 export function irADemo(detalle: Prerelleno = {}) {
   window.dispatchEvent(new CustomEvent<Prerelleno>(EVENTO, { detail: detalle }))
   document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -35,7 +35,7 @@ export function enlaceProbarDemo() {
 }
 
 const vacio = (sector = '') => ({
-  nombre: '', centro: '', sector, profesionales: '', licencia: '', telefono: '', email: '', mensaje: '',
+  nombre: '', centro: '', sector, profesionales: '', telefono: '', email: '', mensaje: '',
   privacidad: false, comerciales: false, website: '',
 })
 
@@ -56,7 +56,6 @@ export default function FormularioDemo({ sectorInicial = '' }: { sectorInicial?:
       setEstado(s => (s === 'ok' ? 'idle' : s))
       setForm(f => ({
         ...f,
-        ...(d.licencia ? { licencia: d.licencia } : {}),
         ...(d.mensaje && !f.mensaje.trim() ? { mensaje: d.mensaje } : {}),
       }))
     }
@@ -82,7 +81,7 @@ export default function FormularioDemo({ sectorInicial = '' }: { sectorInicial?:
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nombre: f.nombre.trim(), centro: f.centro.trim(), sector: f.sector, profesionales: f.profesionales,
-          licencia: f.licencia, telefono: f.telefono.trim(), email: f.email.trim(), mensaje: f.mensaje.trim(),
+          telefono: f.telefono.trim(), email: f.email.trim(), mensaje: f.mensaje.trim(),
           privacidad: f.privacidad, comerciales: f.comerciales, website: f.website,
           pagina: window.location.pathname, recaptchaToken,
         }),
@@ -112,7 +111,7 @@ export default function FormularioDemo({ sectorInicial = '' }: { sectorInicial?:
           Solicita una demostración de 20 minutos
         </h2>
         <p style={{ fontSize: 16, color: 'var(--gris-600)', lineHeight: 1.7, margin: '0 0 20px' }}>
-          Te enseñamos Innovapp Clínica configurado para tu especialidad y resolvemos tus dudas sobre la implantación y las licencias.
+          Te enseñamos Innovapp Clínica configurado para tu especialidad y resolvemos tus dudas sobre la implantación y el presupuesto.
         </p>
         <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'grid', gap: 10, fontSize: 15, color: '#1e1e1e' }}>
           {['Pago único por licencia, sin suscripción', 'Implantación incluida', 'Una instalación por centro'].map(t => (
@@ -179,13 +178,6 @@ export default function FormularioDemo({ sectorInicial = '' }: { sectorInicial?:
                     {PROFESIONALES_CLINICA.map(p => <option key={p} value={p}>{p}</option>)}
                   </select>
                 </div>
-              </div>
-              <div>
-                <label style={lbl} htmlFor="cl-licencia">Licencia de interés</label>
-                <select id="cl-licencia" style={campo} value={form.licencia} onChange={e => set('licencia', e.target.value)} disabled={enviando}>
-                  <option value="">Aún no lo sé (opcional)</option>
-                  {LICENCIAS_CLINICA.map(l => <option key={l} value={l}>{l}</option>)}
-                </select>
               </div>
               <div className="cl-fila">
                 <div>

@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { Resend } from 'resend'
 import { CONTACT_EMAIL } from '../../lib/constants'
 import { EMAIL_RE, clientIp, rateLimited, recaptchaValido } from '../../lib/formulario-publico'
-import { LICENCIAS_CLINICA, PROFESIONALES_CLINICA, SECTORES_CLINICA } from '../../lib/clinicas-sectores'
+import { PROFESIONALES_CLINICA, SECTORES_CLINICA } from '../../lib/clinicas-sectores'
 
 // Solicitudes de demostración de Innovapp Clínica (/clinicas#demo y subpáginas por sector).
 // Mismas protecciones que /api/contacto: honeypot, rate limit y reCAPTCHA.
@@ -30,7 +30,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const centro = texto(body.centro, 200)
   const sector = texto(body.sector, 100)
   const profesionales = texto(body.profesionales, 20)
-  const licenciaRaw = texto(body.licencia, 20)
   const telefono = texto(body.telefono, 40)
   const email = texto(body.email, 200)
   const mensaje = String(body.mensaje ?? '').trim()
@@ -46,7 +45,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!(PROFESIONALES_CLINICA as readonly string[]).includes(profesionales)) {
     return res.status(400).json({ error: 'Indica cuántos profesionales sois.' })
   }
-  const licencia = (LICENCIAS_CLINICA as readonly string[]).includes(licenciaRaw) ? licenciaRaw : ''
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'El email no tiene un formato válido.' })
   if (mensaje.length > 5000) return res.status(400).json({ error: 'El mensaje es demasiado largo.' })
   if (!privacidad) return res.status(400).json({ error: 'Debes aceptar la política de privacidad.' })
@@ -80,7 +78,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           ${fila('Centro', centro)}
           ${fila('Sector', sector)}
           ${fila('Profesionales', profesionales)}
-          ${fila('Licencia de interés', licencia || 'Sin indicar')}
           ${fila('Teléfono', telefono)}
           ${fila('Email', email)}
           ${fila('Mensaje', mensaje)}

@@ -81,8 +81,9 @@ estéticas, gimnasios, talleres, veterinarias, inmobiliarias)
   navegador, en ordenador y tablet.
 - NO es una suscripción: se paga una licencia (pago único) y cada centro tiene
   su propia instalación, con datos que no se comparten con otros clientes.
-  Licencias Esencial, Pro y Completa; mantenimiento anual opcional; se puede
-  ampliar la licencia sin reinstalar. La implantación está incluida
+  Mantenimiento anual opcional; se puede ampliar (más módulos o sedes) sin
+  reinstalar. El presupuesto se hace a medida según los módulos y sedes del
+  centro; NO hablar de niveles ni planes de licencia. La implantación está incluida
   (plantilla del sector, carga de datos, configuración del agente y de las
   plantillas de WhatsApp, y formación). La integración con el programa que la
   clínica ya usa se presupuesta aparte. Los costes de terceros (WhatsApp/Meta,

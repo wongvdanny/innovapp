@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  CalendarX, ClipboardList, Database, FileLock2, FileSignature, History, KeyRound, Link2, Lock,
-  MessageSquareOff, PhoneCall, Receipt, ShieldCheck, UserCheck, type LucideIcon,
+  BellRing, CalendarCheck, CalendarX, CircleCheck, ClipboardList, Database, FileLock2, FileSignature, FolderOpen, History, KeyRound, Link2, Lock,
+  MapPin, MessageSquareOff, PhoneCall, Receipt, ShieldCheck, Ticket, UserCheck, type LucideIcon,
 } from 'lucide-react'
 import Seo from '../../components/Seo'
 import Nav from '../../components/Nav'
@@ -56,18 +56,21 @@ const SEGURIDAD: [LucideIcon, string][] = [
   [ShieldCheck, 'Copias de seguridad diarias.'],
 ]
 
-const LICENCIAS: { nombre: 'Esencial' | 'Pro' | 'Completa'; destacada?: boolean; incluye: string[] }[] = [
-  { nombre: 'Esencial', incluye: ['Integración con el agente de IA (WhatsApp y voz)', 'Formularios y consentimientos', 'Agenda', 'Documentos', 'Recordatorios y avisos'] },
-  { nombre: 'Pro', destacada: true, incluye: ['Todo lo de Esencial', 'Asignación automática por zona o sede', 'Presupuestos', 'Bonos'] },
-  { nombre: 'Completa', incluye: ['Todo lo de Pro', 'Derivaciones', 'Facturación', 'Archivo en la nube', 'Facturas recibidas por correo'] },
+const BENEFICIOS: [LucideIcon, string][] = [
+  [CalendarCheck, 'Agenda y citas que se gestionan solas, con el agente de IA por WhatsApp'],
+  [FileSignature, 'Formularios y consentimientos firmados desde el móvil'],
+  [BellRing, 'Recordatorios y avisos automáticos: menos pacientes que no se presentan'],
+  [MapPin, 'Asignación automática de profesional y sede'],
+  [Ticket, 'Presupuestos con firma online y bonos de sesiones'],
+  [Receipt, 'Facturación preparada para Verifactu y exportación a la gestoría'],
+  [FolderOpen, 'Documentos, fotos, informes y derivaciones en la ficha'],
+  [ShieldCheck, 'Datos cifrados, instalación propia por centro, diseñado para el RGPD'],
 ]
 
-const CONDICIONES: string[] = [
-  'Implantación incluida: plantilla del sector, carga de datos, configuración del agente y de las plantillas de WhatsApp, y formación.',
-  'Mantenimiento anual opcional.',
-  'Ampliación de licencia sin reinstalar.',
-  'Integración con tu programa actual: consúltanos.',
-  'Costes de terceros (WhatsApp/Meta, voz, IA, email y nube) con cuentas a nombre del centro.',
+const GARANTIAS: string[] = [
+  'Implantación incluida: plantilla del sector, carga de datos, configuración del agente y formación',
+  'Ampliable cuando lo necesites',
+  'Integración con tu programa actual: consúltanos',
 ]
 
 const FAQ_CLINICAS: FaqItem[] = [
@@ -230,8 +233,8 @@ export default function Clinicas() {
         <section id="funcionalidades" style={{ padding: 'var(--seccion-y) 16px', background: 'var(--gris-50)' }}>
           <div style={{ maxWidth: 1100, margin: '0 auto' }}>
             <div style={{ textAlign: 'center' }}>
-              <h2 style={h2}>Todo lo que tu centro necesita, en un único panel</h2>
-              <p style={intro}>Diez áreas que se activan por módulo según tu licencia. Capturas con datos ficticios.</p>
+              <h2 style={h2}>Funcionalidades, área por área</h2>
+              <p style={intro}>Diez áreas que se activan por módulo. Capturas con datos ficticios.</p>
             </div>
             <Funcionalidades />
           </div>
@@ -273,43 +276,35 @@ export default function Clinicas() {
           </div>
         </section>
 
-        {/* 8. Licencias */}
+        {/* 8. Beneficios y presupuesto (id «licencias» se mantiene por las anclas existentes) */}
         <section id="licencias" style={{ padding: 'var(--seccion-y) 16px', background: 'var(--gris-50)' }}>
           <div style={{ maxWidth: 1100, margin: '0 auto' }}>
             <div style={{ textAlign: 'center' }}>
-              <h2 style={h2}>Licencias de pago único</h2>
-              <p style={intro}>Sin suscripción: eliges la licencia según los módulos que necesitas y la amplías cuando quieras.</p>
+              <h2 style={h2}>Todo lo que tu centro necesita, en un solo sistema</h2>
+              <p style={intro}>Te preparamos un presupuesto a medida según los módulos y sedes de tu centro.</p>
             </div>
-            <div className="cl-grid3" style={{ alignItems: 'stretch' }}>
-              {LICENCIAS.map(l => (
-                <div key={l.nombre} style={{ ...tarjeta, display: 'flex', flexDirection: 'column', position: 'relative', border: l.destacada ? `2px solid ${CLINICA_ACENTO}` : tarjeta.border, boxShadow: l.destacada ? 'var(--sombra-lg)' : 'none' }}>
-                  {l.destacada && <span style={{ position: 'absolute', top: -13, left: 24, background: CLINICA_ACENTO_TEXTO, color: 'white', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 100 }}>Recomendada</span>}
-                  <h3 style={{ fontSize: 22, fontWeight: 800, color: '#1e1e1e', margin: '6px 0 16px' }}>{l.nombre}</h3>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'grid', gap: 10, flex: 1 }}>
-                    {l.incluye.map(t => (
-                      <li key={t} style={{ display: 'flex', gap: 10, fontSize: 15, color: 'var(--gris-600)', lineHeight: 1.5 }}>
-                        <span aria-hidden style={{ color: CLINICA_ACENTO_TEXTO, fontWeight: 800 }}>✓</span>{t}
-                      </li>
-                    ))}
-                  </ul>
-                  <a {...enlaceDemo({ licencia: l.nombre })} data-cta={`clinicas_licencia_${l.nombre.toLowerCase()}`}
-                    style={l.destacada ? ctaPrincipal : { ...ctaPrincipal, background: 'white', border: '1.5px solid var(--gris-200)' }}>
-                    Solicita presupuesto
-                  </a>
-                </div>
-              ))}
-            </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '36px auto 0', maxWidth: 820, display: 'grid', gap: 10 }}>
-              {CONDICIONES.map(t => (
-                <li key={t} style={{ display: 'flex', gap: 10, fontSize: 15, color: '#1e1e1e', lineHeight: 1.55 }}>
-                  <span aria-hidden style={{ color: CLINICA_ACENTO_TEXTO, fontWeight: 800 }}>·</span>{t}
+            <ul className="cl-grid4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {BENEFICIOS.map(([ic, texto]) => (
+                <li key={texto} style={{ ...tarjeta, padding: 20 }}>
+                  <div style={{ ...icono, marginBottom: 12 }}><Icono icono={ic} /></div>
+                  <p style={{ fontSize: 15, fontWeight: 600, color: '#1e1e1e', lineHeight: 1.5, margin: 0 }}>{texto}</p>
                 </li>
               ))}
-              <li style={{ display: 'flex', gap: 10, fontSize: 15, color: '#1e1e1e', lineHeight: 1.55 }}>
-                <span aria-hidden style={{ color: CLINICA_ACENTO_TEXTO, fontWeight: 800 }}>·</span>
-                <span>El agente de IA se contrata en <a href="https://agentes.innovapp.es" target="_blank" rel="noopener noreferrer" style={{ color: CLINICA_ACENTO_TEXTO, fontWeight: 700, textDecoration: 'underline' }}>agentes.innovapp.es</a>.</span>
-              </li>
             </ul>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '28px 0 0', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+              {GARANTIAS.map(t => (
+                <li key={t} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', borderRadius: 100, background: 'rgba(15,157,138,.1)', color: CLINICA_ACENTO_TEXTO, fontSize: 14, fontWeight: 700, lineHeight: 1.4 }}>
+                  <Icono icono={CircleCheck} size={16} />{t}
+                </li>
+              ))}
+            </ul>
+            <div style={{ textAlign: 'center', marginTop: 32 }}>
+              <a {...enlaceDemo()} data-cta="clinicas_presupuesto" style={ctaPrincipal}>Solicitar presupuesto</a>
+              <p style={{ fontSize: 13, color: 'var(--gris-600)', lineHeight: 1.6, margin: '18px auto 0', maxWidth: 640 }}>
+                Costes de terceros (WhatsApp, voz, IA, email y nube) con cuentas a nombre del centro. El agente de IA se contrata en{' '}
+                <a href="https://agentes.innovapp.es" target="_blank" rel="noopener noreferrer" style={{ color: CLINICA_ACENTO_TEXTO, fontWeight: 700, textDecoration: 'underline' }}>agentes.innovapp.es</a>.
+              </p>
+            </div>
           </div>
         </section>
 
