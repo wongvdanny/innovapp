@@ -10,6 +10,17 @@ export const COMMERCIAL_WHATSAPP = '34684902196'
 /** WhatsApp de la demo de inmobiliarias (agente de una inmobiliaria de ejemplo). Formato wa.me. */
 export const DEMO_INMOBILIARIA_WHATSAPP = '34617940994'
 
+/**
+ * Demo de Innovapp Clínica. Mientras sean null, «Probar la demo» lleva al formulario #demo con
+ * «Quiero acceso a la demo» y no se muestra «Habla con el agente por WhatsApp».
+ * WhatsApp en formato wa.me (34XXXXXXXXX).
+ */
+export const CLINICA_DEMO_URL: string | null = null
+export const CLINICA_DEMO_WHATSAPP: string | null = null
+/** Acento turquesa de Innovapp Clínica; para texto sobre blanco, el oscurecido (contraste AA). */
+export const CLINICA_ACENTO = '#0F9D8A'
+export const CLINICA_ACENTO_TEXTO = '#0b7a6b'
+
 /** Teléfono comercial (el mismo móvil que el WhatsApp comercial), tal como se muestra. */
 export const COMMERCIAL_PHONE = '684 90 21 96'
 /** El mismo, en formato E.164: enlaces tel: y JSON-LD. */
