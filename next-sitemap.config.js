@@ -45,7 +45,7 @@ module.exports = {
       path === '/desarrollo-prestashop-woocommerce' ||
       path === '/desarrollo/web'
     ) priority = 0.9;
-    if (path === '/servix' || path === '/gymstack') priority = 0.8;
+    if (path === '/servix' || path === '/gymstack' || path === '/clinicas') priority = 0.8;
 
     return {
       loc: path,

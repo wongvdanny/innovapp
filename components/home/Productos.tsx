@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { SECCIONES_HOME } from './sections'
 
 // #productos: nuestros productos, con capturas reales de cada panel (public/casos/).
-// Los textos resumen lo que ya dicen /agentes-ia, /servix y /gymstack.
+// Los textos resumen lo que ya dicen /agentes-ia, /servix, /gymstack y /clinicas.
 const PRODUCTOS = [
   {
     nombre: 'Agentes IA',
@@ -32,6 +32,15 @@ const PRODUCTOS = [
     alt: 'Panel de administración de GymStack: socios activos, clases del día y últimos socios, con menú de clases, cobros, acceso por QR y entrenadores',
     href: '/gymstack',
   },
+  {
+    nombre: 'Innovapp Clínica',
+    texto: 'Innovapp Clínica gestiona tu clínica o consulta: agenda, pacientes, formularios con firma, presupuestos, bonos y facturación, con un agente de IA en WhatsApp. Pago único por licencia.',
+    imagen: '/img/clinicas/pacientes.webp',
+    ancho: 1366,
+    alto: 710,
+    alt: 'Bandeja de recepción de Innovapp Clínica con las tareas del día, su prioridad y el caso de cada paciente (datos ficticios)',
+    href: '/clinicas',
+  },
 ]
 
 export default function Productos() {
@@ -43,7 +52,7 @@ export default function Productos() {
           <div className="label">Productos</div>
           <h2 style={{ fontSize: 'clamp(26px,4vw,40px)', fontWeight: 800, letterSpacing: -1, color: '#1e1e1e', margin: 0 }}>Nuestros productos</h2>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 20 }}>
           {PRODUCTOS.map(p => (
             <article key={p.href} style={{ display: 'flex', flexDirection: 'column', background: 'white', border: '1px solid var(--gris-200)', borderRadius: 'var(--radio-lg)', overflow: 'hidden', boxShadow: 'var(--sombra-sm)' }}>
               <div style={{ padding: '20px 20px 0', background: 'var(--gris-100)' }}>

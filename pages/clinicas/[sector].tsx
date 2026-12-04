@@ -33,7 +33,20 @@ export default function SectorClinicaPage({ sector: s }: { sector: SectorClinica
   const otros = SECTORES_CLINICA.filter(o => o.slug !== s.slug)
   return (
     <>
-      <Seo title={s.seoTitle} description={s.seoDescription} canonical={`/clinicas/${s.slug}`} />
+      <Seo
+        title={s.seoTitle}
+        description={s.seoDescription}
+        canonical={`/clinicas/${s.slug}`}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://innovapp.es/' },
+            { '@type': 'ListItem', position: 2, name: 'Innovapp Clínica', item: 'https://innovapp.es/clinicas' },
+            { '@type': 'ListItem', position: 3, name: s.nombre, item: `https://innovapp.es/clinicas/${s.slug}` },
+          ],
+        }}
+      />
       <Nav />
 
       <main>

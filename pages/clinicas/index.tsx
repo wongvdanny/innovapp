@@ -7,7 +7,7 @@ import {
 import Seo from '../../components/Seo'
 import Nav from '../../components/Nav'
 import Footer from '../../components/Footer'
-import Faq, { type FaqItem } from '../../components/Faq'
+import Faq, { faqJsonLd, type FaqItem } from '../../components/Faq'
 import Icono from '../../components/Icono'
 import ChatWhatsApp from '../../components/clinicas/ChatWhatsApp'
 import Funcionalidades from '../../components/clinicas/Funcionalidades'
@@ -108,6 +108,29 @@ export default function Clinicas() {
         title="Software de gestión para clínicas con agente de IA | Innovapp Clínica"
         description={DESCRIPCION_CLINICAS}
         canonical="/clinicas"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: 'Innovapp Clínica',
+            applicationCategory: 'BusinessApplication',
+            operatingSystem: 'Web',
+            description: DESCRIPCION_CLINICAS,
+            url: 'https://innovapp.es/clinicas',
+            image: 'https://innovapp.es/img/clinicas/pacientes.webp',
+            inLanguage: 'es',
+            publisher: { '@id': 'https://innovapp.es/#organization' },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://innovapp.es/' },
+              { '@type': 'ListItem', position: 2, name: 'Innovapp Clínica', item: 'https://innovapp.es/clinicas' },
+            ],
+          },
+          faqJsonLd(FAQ_CLINICAS),
+        ]}
       />
       <Nav />
 
