@@ -176,8 +176,8 @@ export const SECTORES: Record<Sector['slug'], Sector> = {
     etiquetaNegocio: 'Clínica',
     servicio: 'el agente de WhatsApp para clínicas',
     relacionado: {
-      texto: 'Este agente atiende el WhatsApp de tu clínica. Si lo que buscas es el programa de gestión (agenda, fichas, odontograma, presupuestos y facturación), en las clínicas dentales también lo desarrollamos a medida.',
-      enlace: { href: '/software-clinicas-dentales', texto: 'Software de gestión a medida para clínicas dentales' },
+      texto: 'Este agente atiende el WhatsApp de tu clínica. Si además buscas el programa de gestión (agenda, pacientes, formularios, presupuestos, bonos y facturación), Innovapp Clínica se conecta con el agente.',
+      enlace: { href: '/clinicas', texto: 'Innovapp Clínica: software de gestión para clínicas' },
     },
   },
 

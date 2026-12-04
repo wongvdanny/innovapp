@@ -25,6 +25,8 @@ const nextConfig = {
     return [
       // /casos se quitó el 2026-10-31: los productos están ahora en la home (#productos)
       { source: '/casos', destination: '/#productos', statusCode: 301 },
+      // La landing de software dental a medida se sustituyó el 2026-12-04 por Innovapp Clínica (licencia)
+      { source: '/software-clinicas-dentales', destination: '/clinicas', statusCode: 301 },
       ...Object.entries(fusiones).flatMap(([destino, origenes]) =>
         origenes.map((o) => ({ source: `/blog/${o}`, destination: `/blog/${destino}`, statusCode: 301 }))
       ),

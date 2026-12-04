@@ -32,6 +32,10 @@ export default function Nav() {
           <a href="/gymstack" style={{ fontSize: 15, fontWeight: 600, color: '#7c3aed', transition: 'color .2s' }}
             onMouseEnter={e => (e.currentTarget.style.color = '#5b21b6')}
             onMouseLeave={e => (e.currentTarget.style.color = '#7c3aed')}>GymStack</a>
+          {/* Turquesa de Innovapp Clínica (#0F9D8A) oscurecido para contraste AA sobre blanco */}
+          <a href="/clinicas" style={{ fontSize: 15, fontWeight: 600, color: '#0b7a6b', transition: 'color .2s' }}
+            onMouseEnter={e => (e.currentTarget.style.color = '#08604f')}
+            onMouseLeave={e => (e.currentTarget.style.color = '#0b7a6b')}>Innovapp Clínica</a>
           {MENUS.map(m => <Desplegable key={m.clave} menu={m} />)}
           <Link href="/blog" style={{ fontSize: 15, fontWeight: 600, color: 'var(--gris-600)', transition: 'color .2s' }}
             onMouseEnter={e => (e.currentTarget.style.color = '#1e1e1e')}
@@ -54,6 +58,7 @@ export default function Nav() {
           ))}
           <a href="/servix" onClick={() => setOpen(false)} style={{ fontSize: 16, fontWeight: 600, color: '#b4561a', padding: '12px 0', borderBottom: '1px solid #f0f4f6', textDecoration: 'none' }}>Servix</a>
           <a href="/gymstack" onClick={() => setOpen(false)} style={{ fontSize: 16, fontWeight: 600, color: '#7c3aed', padding: '12px 0', borderBottom: '1px solid #f0f4f6', textDecoration: 'none' }}>GymStack</a>
+          <a href="/clinicas" onClick={() => setOpen(false)} style={{ fontSize: 16, fontWeight: 600, color: '#0b7a6b', padding: '12px 0', borderBottom: '1px solid #f0f4f6', textDecoration: 'none' }}>Innovapp Clínica</a>
           {MENUS.map(m => {
             const abierto = movilAbierto === m.clave
             return (

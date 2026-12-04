@@ -18,7 +18,8 @@ const mensajesPorRuta: Record<string, string> = {
   "/agentes-ia-restaurantes": "Hola! Quiero información sobre el asistente de WhatsApp para restaurantes.",
   "/desarrollo": "Hola, me interesa una web o un desarrollo a medida para mi negocio",
   "/desarrollo/web": "Hola, me interesa una web o un desarrollo a medida para mi negocio",
-  "/software-clinicas-dentales": "Hola, me interesa un software de gestión a medida para mi clínica dental",
+  "/clinicas": "Hola, quiero información sobre Innovapp Clínica",
+  "/clinicas/[sector]": "Hola, quiero información sobre Innovapp Clínica",
 };
 
 export default function WhatsAppBubble() {

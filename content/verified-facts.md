@@ -74,38 +74,44 @@ estéticas, gimnasios, talleres, veterinarias, inmobiliarias)
   PrestaShop 1.7. Si una tienda va en una versión anterior, primero se
   actualiza.
 
-## Software de gestión a medida para clínicas dentales (/software-clinicas-dentales)
-- Innovapp desarrolla a medida el programa de gestión de una clínica dental:
-  un sistema propio de la clínica en lugar de un programa por suscripción.
-  Funciona en la nube, en servidores de la Unión Europea, y se usa desde el
-  navegador en ordenador y tablet.
-- Puede incluir, adaptado a cada clínica: agenda por profesional y gabinete
-  (huecos de 15 minutos, estados de cita, lista de espera, urgencias,
-  actualización al instante en todos los equipos); ficha del paciente con
-  historia médica, alertas, odontograma por pieza, evolución, documentos,
-  cobros y deuda; presupuestos con tarifa particular y por aseguradora que
-  pasan a plan de tratamiento; firma de consentimientos en tablet con QR y PDF
-  guardado en la ficha; facturación, recibos, cierre de caja, deudores y
-  tesorería; liquidación de profesionales por porcentaje; laboratorio y
-  registro de implantes (marca, lote, pieza); usuarios por rol, verificación
-  en dos pasos y registro de accesos; cita online para la web de la clínica
-  con huecos reales; exportación a Excel.
-- Ampliaciones con IA (opcionales, también a medida): asistente de WhatsApp
-  que da, cambia y cancela citas; recordatorios con confirmar o cancelar;
-  lista de espera automática; reactivación de pacientes; panel de métricas.
-- Datos: servidores en la UE, cifrado, copias diarias en otra ubicación,
-  contrato de encargado del tratamiento (art. 28 RGPD) y servidor y cuentas
-  a nombre de la clínica.
-- Migración desde el programa anterior: exportación de los datos, mapa de
-  campos, ensayo completo cuadrando pacientes, citas y deudas, y cambio
-  definitivo en fin de semana.
-- Forma de trabajo: análisis; desarrollo por fases con entregas que la clínica
-  valida; migración y formación online; acompañamiento. Pago por hitos
-  entregados. El código fuente es de la clínica.
-- NO dar precios, "desde", plazos ni garantías de este servicio. NO hay
-  clínicas clientes, testimonios ni casos publicados: NO inventarlos ni decir
-  que ya trabajamos con clínicas. NO afirmar certificaciones ni
-  homologaciones. NO mencionar Verifactu.
+## Innovapp Clínica: software de gestión para clínicas (/clinicas)
+- Innovapp Clínica es un programa de gestión para clínicas y consultas:
+  dentales, estética y medicina estética, fisioterapia, psicología,
+  accidentes de tráfico y trauma, y general y especialidades. Se usa desde el
+  navegador, en ordenador y tablet.
+- NO es una suscripción: se paga una licencia (pago único) y cada centro tiene
+  su propia instalación, con datos que no se comparten con otros clientes.
+  Licencias Esencial, Pro y Completa; mantenimiento anual opcional; se puede
+  ampliar la licencia sin reinstalar. La implantación está incluida
+  (plantilla del sector, carga de datos, configuración del agente y de las
+  plantillas de WhatsApp, y formación). La integración con el programa que la
+  clínica ya usa se presupuesta aparte. Los costes de terceros (WhatsApp/Meta,
+  voz, IA, email, nube) van con cuentas a nombre del centro.
+- Funciones: agenda por profesional, sede o recurso (sala, sillón, cabina) sin
+  dobles reservas; ficha de paciente cifrada y casos; formularios de alta y
+  anamnesis por enlace con firma en el móvil; consentimientos nunca
+  premarcados y versionados; recordatorios automáticos de cita; presupuestos
+  en PDF con aceptación y firma online; bonos de sesiones que se descuentan
+  solos; facturación (ordinarias, simplificadas y rectificativas, cierre
+  mensual por aseguradora) con exportación para la gestoría; fotos de antes y
+  después; informes en PDF; derivaciones; roles y verificación en dos pasos.
+- Se conecta con el agente de IA de Innovapp (WhatsApp y, también, por
+  teléfono), que se contrata aparte en agentes.innovapp.es: reserva, mueve y
+  cancela citas, envía formularios y presupuestos, avisa de que es una IA, no
+  da consejo clínico y pasa a recepción lo urgente o lo dudoso.
+- Seguridad (diseñado para el RGPD): cifrado AES-256-GCM de los datos
+  identificativos y clínicos, verificación en dos pasos, roles con acceso
+  mínimo, registro de auditoría que no se puede modificar (incluye las
+  lecturas de datos clínicos) y copias de seguridad diarias.
+- Facturación con registro encadenado preparado para Verifactu (decir
+  siempre "preparado", nunca certificado ni homologado).
+- Migrar desde otro programa: la implantación incluye la carga de datos; qué
+  datos se pueden pasar depende de lo que permita exportar el programa
+  anterior.
+- NO dar precios, "desde", plazos ni garantías. NO hay clínicas clientes,
+  testimonios ni casos publicados: NO inventarlos. NO afirmar
+  certificaciones ni homologaciones. NO decir que se desarrolla a medida ni
+  que el código fuente es de la clínica.
 
 ## Datos de salud y RGPD (marco legal para clínicas)
 - RGPD = Reglamento (UE) 2016/679. LOPDGDD = Ley Orgánica 3/2018.
@@ -228,8 +234,10 @@ estéticas, gimnasios, talleres, veterinarias, inmobiliarias)
 - /agentes-ia#por-sector → tarjetas de todos los sectores
 - /desarrollo-prestashop-woocommerce → desarrollo, migración, actualización y
   mantenimiento de tiendas PrestaShop y WooCommerce
-- /software-clinicas-dentales → software de gestión a medida para clínicas
-  dentales (programa propio, migración de datos, RGPD)
+- /clinicas → Innovapp Clínica, software de gestión para clínicas con agente
+  de IA (licencia de pago único, instalación propia por centro). Páginas por
+  sector: /clinicas/dental, /clinicas/estetica, /clinicas/fisioterapia,
+  /clinicas/psicologia, /clinicas/accidentes-trafico, /clinicas/general
 - /contacto → formulario de contacto (CTA final de cada post)
 
 ## Instagram, integraciones futuras, etc.
