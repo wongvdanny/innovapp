@@ -221,7 +221,7 @@ export default function FormularioDemo({ sectorInicial = '' }: { sectorInicial?:
               )}
 
               <button type="submit" disabled={enviando}
-                style={{ padding: '14px 28px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#f4a15c,#ee7528)', color: '#1e1e1e', fontSize: 16, fontWeight: 700, cursor: enviando ? 'default' : 'pointer', opacity: enviando ? 0.75 : 1 }}>
+                style={{ padding: '14px 28px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#f4a15c,#ee7528)', color: '#1e1e1e', fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: enviando ? 'default' : 'pointer', opacity: enviando ? 0.75 : 1 }}>
                 {enviando ? 'Enviando…' : 'Solicitar demostración'}
               </button>
             </div>
