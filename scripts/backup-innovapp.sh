@@ -147,7 +147,7 @@ archivo_facturas() { # <ejercicio>
   vf="from fac_registros_verifactu r where r.factura_id in (select f.id $emit)"
   n=$(valores "select (select count(*) $emit) + (select count(*) $recib)")
   [ "$n" -gt 0 ] || return 0
-  d="$TMP/archivo/facturas_$a"; SIN_FICHERO="$TMP/archivo/sin-fichero-$a"; : > "$SIN_FICHERO" 2>/dev/null || { mkdir -p "$TMP/archivo"; : > "$SIN_FICHERO"; }
+  d="$TMP/archivo/facturas_$a"; SIN_FICHERO="$TMP/archivo/sin-fichero-$a"; mkdir -p "$TMP/archivo"; : > "$SIN_FICHERO"
   mkdir -p "$d/emitidas/pdf" "$d/recibidas/adjuntos" "$d/verifactu"
   consulta "select f.num_serie_factura, f.tipo_factura, f.fecha_expedicion, f.fecha_operacion, f.estado, f.descripcion_operacion, f.base_imponible, f.cuota_iva, f.importe_total, f.tipo_retencion, f.cuota_retencion, f.liquido_a_cobrar, f.fecha_pago, f.tipo_rectificacion, f.motivo_rectificacion, f.base_rectificada, f.cuota_rectificada, f.modo_verifactu, f.emisor_snapshot, f.cliente_snapshot::jsonb - 'email' - 'telefono' - 'id' as destinatario $emit order by f.fecha_expedicion, f.num_serie_factura" > "$d/emitidas/facturas.csv"
   consulta "select f.num_serie_factura, l.orden, l.descripcion, l.cantidad, l.precio_unitario, l.descuento_pct, l.tipo_iva, l.clave_regimen, l.calificacion, l.operacion_exenta, l.base, l.cuota from fac_lineas l join fac_facturas f on f.id = l.factura_id where l.factura_id in (select f.id $emit) order by f.num_serie_factura, l.orden" > "$d/emitidas/lineas.csv"

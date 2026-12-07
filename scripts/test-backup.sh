@@ -46,6 +46,7 @@ correr() { "$RAIZ/scripts/backup-innovapp.sh" > "$S/salida" 2>&1; }
 correr; rc=$?
 comprueba "copia cifrada sin destino externo" '[ $rc = 0 ] && grep -q ^BACKUP_TS= "$S/salida" && [ "$(find "$S/copias" -name "*.age" ! -path "*/archivo/*" | wc -l)" = 4 ] && [ -z "$(find "$S/copias" -name "*.dump" -o -name "*.tar.gz")" ]'
 comprueba "dos destinatarios y la abren las dos claves" 'f=$(ls "$S"/copias/db/*.age); [ "$(sed -n "/^---/q;p" "$f" | grep -ac "^-> X25519 ")" = 2 ] && age -d -i "$S/centro.key" -o "$S/claro" "$f" && head -c5 "$S/claro" | grep -q PGDMP && age -d -i "$S/servidor.key" "$f" >/dev/null'
+comprueba "sin errores por pantalla" '[ "$(grep -vc ^BACKUP_TS= "$S/salida")" = 0 ]'
 comprueba "las sumas coinciden y no quedan temporales" '(cd "$S/copias" && sha256sum -c --quiet SHA256SUMS) && [ -z "$(ls -A "$S/copias" | grep "^.tmp")" ] && [ "$(emails)" = 0 ]'
 
 mkdir "$S/x"; age -d -i "$S/centro.key" "$S"/copias/archivo/facturas_2026_*.age 2>/dev/null | tar -xz -C "$S/x"
