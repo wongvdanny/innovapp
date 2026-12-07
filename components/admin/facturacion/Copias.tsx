@@ -51,7 +51,12 @@ export default function Copias() {
           <tbody>
             {(datos?.copias || []).map((b: any) => (
               <tr key={b.ts}>
-                <td style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{fecha(b.fecha)}</td>
+                <td style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>
+                  {fecha(b.fecha)}
+                  {(b.completo || b.facturacion)?.nombre.endsWith('.age')
+                    ? <span title="Cifrada con age" style={{ marginLeft: 6, fontSize: 11, color: C.verde }}>🔒 cifrada</span>
+                    : <span title="Copia antigua sin cifrar" style={{ marginLeft: 6, fontSize: 11, color: C.gris }}>sin cifrar</span>}
+                </td>
                 <td>{b.facturacion ? tam(b.facturacion.bytes) : <span style={{ color: C.gris }}>—</span>}</td>
                 <td>{tam(b.completo?.bytes)}</td>
                 <td>{tam(b.archivos?.bytes)}</td>

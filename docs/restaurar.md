@@ -10,6 +10,13 @@ Cada noche a las 03:30 (`/usr/local/sbin/innovapp-backup`, fuente en `scripts/ba
 | `storage/storage_facturacion_<marca>.tar.gz.age` | PDFs de facturas, adjuntos de gastos, logo |
 | `storage/storage_newsletter_<marca>.tar.gz.age` | PDFs de campañas |
 
+| `archivo/facturas_<año>_corte-<fecha>_<hora>.tar.gz.age` | **archivo fiscal** (6 años): facturas emitidas y recibidas y registros Verifactu |
+
+**Archivo fiscal.** Se genera en la primera copia de cada mes (de enero a abril, también el del año anterior, para recoger lo registrado tarde).
+Contiene, por ejercicio: `emitidas/` (CSV de facturas y líneas, y los PDF), `recibidas/` (CSV de gastos *registrados* y sus adjuntos),
+`verifactu/registros.csv` (huellas, cadena y XML), `LEEME.txt` (con lo que **no tiene PDF o adjunto**) y `MANIFIESTO.sha256`. No lleva correos,
+teléfonos, notas, eventos ni la ficha de clientes. Para abrirlo no hace falta la base de datos: `age -d -i clave-privada.txt fichero.age | tar -xz`.
+
 **NO se copia:** el `.env`; `storage/leads`, `storage/originales`; lo que esté en `public/` sin commit en git; ni las bases de datos de otros proyectos.
 
 ## Cifrado
@@ -19,11 +26,13 @@ Dos destinatarios age: `BACKUP_AGE_RECIPIENT` del `.env` (tu clave; la privada *
 
 ## Fuera del servidor: Backblaze B2 (EU Central) con Object Lock
 Suben solo los `.age`: `diarias/` (35 días), `semanales/<semana>/` (3 meses), `mensuales/<mes>/` (12 meses), en modo **governance**.
-El servidor no borra nada. El primer domingo de cada mes se baja la última copia, se descifra y se restaura en una BD temporal.
+El servidor no borra nada.
+A **6 años** (obligación de conservar la facturación): `archivo/` y `anual/<año>/` (volcado de facturación y PDFs al cerrar el año: se sube con la
+primera copia de enero). El volcado **completo** de la base de datos nunca se conserva más de 12 meses. El primer domingo de cada mes se baja la última copia, se descifra y se restaura en una BD temporal.
 
 Puesta en marcha:
 1. Bucket propio (distinto del de clinica), privado, EU Central, con **Object Lock** activado.
-2. Reglas de ciclo de vida: `diarias/` ocultar a los 35 días y borrar 1 día después; `semanales/` 92 + 1; `mensuales/` 366 + 1; `comprobacion/` 2 + 1.
+2. Reglas de ciclo de vida: `diarias/` ocultar a los 35 días y borrar 1 día después; `semanales/` 92 + 1; `mensuales/` 366 + 1; `archivo/` 2192 + 1; `anual/` 2192 + 1; `comprobacion/` 2 + 1.
 3. Clave limitada al bucket y sin borrado (desde tu ordenador, tras `b2 account authorize`):
    `b2 key create --bucket <bucket> innovapp-servidor listBuckets,listFiles,readFiles,writeFiles,readFileRetentions,writeFileRetentions`
 4. En `/var/www/innovapp/.env`: `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `B2_ENDPOINT=https://s3.eu-central-003.backblazeb2.com`.

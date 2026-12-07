@@ -4,6 +4,9 @@
 # Destino: /var/backups/innovapp/{db,fac,storage}/ (root:innovapp-bk, 750/640) · rotación 30 días
 # CIFRADO con age para dos destinatarios: BACKUP_AGE_RECIPIENT del .env (su clave privada NO está en el servidor) y la clave del
 # servidor /etc/innovapp/restore.key (solo para comprobar que lo guardado se puede abrir). Sin destinatario, copia SIN cifrar y avisa en el log.
+# CONSERVACIÓN FISCAL (6 años): (a) archivo/ — solo facturas emitidas y recibidas (PDF + datos) y registros Verifactu, uno por
+# ejercicio, en la primera copia de cada mes (de enero a abril, también el del año anterior); (b) en B2, anual/<año>/ — volcado de
+# facturación y PDFs tal como quedan al cerrar el año (primera copia de enero). El volcado COMPLETO nunca pasa de 12 meses.
 # Fuera del servidor (BACKUP_EXTERNO=si): Backblaze B2 con Object Lock governance, SOLO los .age; el servidor no borra nada
 # (lo caducado lo borran las reglas del bucket). El primer domingo de mes se baja una copia de B2 y se restaura en una BD temporal.
 # Cualquier fallo manda un email (curl a Resend, ALERTA_EMAIL o contacto@innovapp.es). Cómo restaurar: docs/restaurar.md
@@ -127,6 +130,60 @@ for carpeta in facturacion newsletter; do
   guardar "$TAR" "storage/$(basename "$TAR")"
 done
 
+# 2c. Archivo fiscal: solo lo que hay que conservar de las facturas (sin notas, correos, teléfonos, eventos ni la ficha de clientes)
+HOY=${INNOVAPP_HOY:-$(date +%F)}; ANIO=${HOY:0:4}; MES_HOY=${HOY:5:2}
+CONSERVAR_DIAS=2192   # 6 años
+consulta() { psql -X -q -v ON_ERROR_STOP=1 -c "COPY ($1) TO STDOUT WITH CSV HEADER"; }
+valores() { psql -X -q -At -F $'\t' -v ON_ERROR_STOP=1 -c "$1"; }
+copiar_adjunto() { # <número o proveedor> <ruta en storage/facturacion> <carpeta destino>
+  if [ -n "$2" ] && [[ $2 != *..* ]] && [ -f "$APP_DIR/storage/facturacion/$2" ]; then cp "$APP_DIR/storage/facturacion/$2" "$3/$(tr -c 'A-Za-z0-9._-' '_' <<<"$1" | head -c 80)__${2##*/}"
+  else echo "$1" >> "$SIN_FICHERO"; fi
+}
+archivo_facturas() { # <ejercicio>
+  local a=$1 d emit recib vf n ruta quien final
+  ls "$DEST/archivo/facturas_${a}_corte-${ANIO}${MES_HOY}"*.age >/dev/null 2>&1 && return 0
+  emit="from fac_facturas f where f.estado <> 'borrador' and extract(year from f.fecha_expedicion) = $a"
+  recib="from fac_gastos g where g.estado = 'registrado' and (extract(year from g.fecha) = $a or extract(year from g.fecha_registro) = $a)"
+  vf="from fac_registros_verifactu r where r.factura_id in (select f.id $emit)"
+  n=$(valores "select (select count(*) $emit) + (select count(*) $recib)")
+  [ "$n" -gt 0 ] || return 0
+  d="$TMP/archivo/facturas_$a"; SIN_FICHERO="$TMP/archivo/sin-fichero-$a"; : > "$SIN_FICHERO" 2>/dev/null || { mkdir -p "$TMP/archivo"; : > "$SIN_FICHERO"; }
+  mkdir -p "$d/emitidas/pdf" "$d/recibidas/adjuntos" "$d/verifactu"
+  consulta "select f.num_serie_factura, f.tipo_factura, f.fecha_expedicion, f.fecha_operacion, f.estado, f.descripcion_operacion, f.base_imponible, f.cuota_iva, f.importe_total, f.tipo_retencion, f.cuota_retencion, f.liquido_a_cobrar, f.fecha_pago, f.tipo_rectificacion, f.motivo_rectificacion, f.base_rectificada, f.cuota_rectificada, f.modo_verifactu, f.emisor_snapshot, f.cliente_snapshot::jsonb - 'email' - 'telefono' - 'id' as destinatario $emit order by f.fecha_expedicion, f.num_serie_factura" > "$d/emitidas/facturas.csv"
+  consulta "select f.num_serie_factura, l.orden, l.descripcion, l.cantidad, l.precio_unitario, l.descuento_pct, l.tipo_iva, l.clave_regimen, l.calificacion, l.operacion_exenta, l.base, l.cuota from fac_lineas l join fac_facturas f on f.id = l.factura_id where l.factura_id in (select f.id $emit) order by f.num_serie_factura, l.orden" > "$d/emitidas/lineas.csv"
+  consulta "select g.proveedor, g.proveedor_nif, g.proveedor_pais, g.numero, g.fecha, g.fecha_registro, g.concepto, g.categoria, g.base_imponible, g.tipo_iva, g.cuota_iva, g.tipo_retencion, g.cuota_retencion, g.total, g.deducible_pct, g.iva_deducible $recib order by g.fecha, g.proveedor" > "$d/recibidas/gastos.csv"
+  consulta "select r.tipo_registro, r.id_emisor_factura, r.num_serie_factura, r.fecha_expedicion_factura, r.tipo_factura, r.cuota_total, r.importe_total, r.primer_registro, r.huella_anterior, r.huella, r.fecha_hora_huso_gen_registro, r.cadena_huella, r.estado_envio, r.csv_aeat, r.respuesta_aeat, r.enviado_at, r.xml $vf order by r.created_at" > "$d/verifactu/registros.csv"
+  valores "select f.num_serie_factura, coalesce(f.pdf_path, '') $emit" > "$TMP/archivo/pdfs"
+  while IFS=$'\t' read -r quien ruta; do copiar_adjunto "$quien" "$ruta" "$d/emitidas/pdf"; done < "$TMP/archivo/pdfs"
+  valores "select replace(g.proveedor || ' ' || coalesce(g.numero, ''), chr(9), ' '), coalesce(g.adjunto_path, '') $recib" > "$TMP/archivo/adjuntos"
+  while IFS=$'\t' read -r quien ruta; do copiar_adjunto "$quien" "$ruta" "$d/recibidas/adjuntos"; done < "$TMP/archivo/adjuntos"
+  {
+    echo "innovapp · facturas del ejercicio $a (corte del $HOY). Conservar 6 años."
+    echo "Emitidas: $(valores "select count(*) $emit") · Recibidas: $(valores "select count(*) $recib") · Registros Verifactu: $(valores "select count(*) $vf")"
+    echo "Contiene datos personales (los que figuran en las facturas)."
+    if [ -s "$SIN_FICHERO" ]; then echo; echo "SIN FICHERO (están en el CSV, pero no hay PDF o adjunto):"; sed 's/^/  /' "$SIN_FICHERO"; fi
+  } > "$d/LEEME.txt"
+  (cd "$d" && find . -type f ! -name MANIFIESTO.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFIESTO.sha256)
+  tar -czf "$TMP/archivo/f.tar.gz" -C "$TMP/archivo" "facturas_$a"
+  install -d -o root -g "$GRUPO" -m 750 "$DEST/archivo"
+  final="$DEST/archivo/facturas_${a}_corte-${HOY//-/}_${TS#*_}.tar.gz.age"
+  age "${DESTINATARIOS[@]}" -o "$final.tmp" "$TMP/archivo/f.tar.gz"
+  mv "$final.tmp" "$final"; chgrp "$GRUPO" "$final"; chmod 640 "$final"
+  log "Archivo fiscal $a: ${final##*/} ($(du -h "$final" | cut -f1); sin fichero: $(wc -l < "$SIN_FICHERO"))"
+  rm -rf "$d" "$TMP/archivo/f.tar.gz"
+}
+if [ "$CIFRAR" = 1 ]; then
+  EJERCICIOS=("$ANIO"); if [ "$((10#$MES_HOY))" -le 4 ]; then EJERCICIOS+=("$((ANIO - 1))"); fi
+  for a in "${EJERCICIOS[@]}"; do
+    # En un subshell: si falla, avisa, pero la copia y la subida siguen
+    set +e; ( set -e; archivo_facturas "$a" ); rc=$?; set -e
+    [ "$rc" = 0 ] || alerta "El archivo fiscal $a ha FALLADO" "La copia diaria sigue, pero no se ha generado el archivo de facturas de $a."
+  done
+  if [ -d "$DEST/archivo" ]; then find "$DEST/archivo" -type f -name '*.age' -mtime +$CONSERVAR_DIAS -delete; fi
+else
+  log "AVISO: sin cifrado no se genera el archivo fiscal"
+fi
+
 # 3. Sumas de control
 ( cd "$DEST" && sha256sum "${NUEVOS[@]}" >> "$DEST/SHA256SUMS" )
 chgrp "$GRUPO" "$DEST/SHA256SUMS"; chmod 640 "$DEST/SHA256SUMS"
@@ -141,7 +198,7 @@ fi
 log "Rotación: $BORRADOS archivo(s) de más de $RETENCION_DIAS días eliminados"
 
 # 5. Fuera del servidor: Backblaze B2 por su API S3 (permite Object Lock); configuración solo en variables, sin rclone.conf
-RETENCION_DIARIAS=35d; RETENCION_SEMANALES=92d; RETENCION_MENSUALES=366d
+RETENCION_DIARIAS=35d; RETENCION_SEMANALES=92d; RETENCION_MENSUALES=366d; RETENCION_FISCAL=${CONSERVAR_DIAS}d
 EXT_ERROR=""
 externo_preparar() {
   command -v rclone >/dev/null 2>&1 || { EXT_ERROR="rclone no está instalado"; return 1; }
@@ -172,7 +229,14 @@ subir_externo() {
     nombre=${rel##*/}; clase=${nombre%_????????_??????.*}
     grep -q "^semanales/$semana/${clase}_[0-9]" <<<"$lista" || ext_subir copyto "$DEST/$rel" "semanales/$semana/$nombre" "$RETENCION_SEMANALES" || { EXT_ERROR="no se pudo subir la copia semanal"; return 1; }
     grep -q "^mensuales/$mes/${clase}_[0-9]" <<<"$lista" || ext_subir copyto "$DEST/$rel" "mensuales/$mes/$nombre" "$RETENCION_MENSUALES" || { EXT_ERROR="no se pudo subir la copia mensual"; return 1; }
+    # Cierre del año (primera copia de enero), 6 años: solo facturación y sus PDFs; el volcado completo no
+    if [ "$MES_HOY" = 01 ] && { [ "$clase" = innovapp_fac ] || [ "$clase" = storage_facturacion ]; }; then
+      grep -q "^anual/$((ANIO - 1))/${clase}_[0-9]" <<<"$lista" || ext_subir copyto "$DEST/$rel" "anual/$((ANIO - 1))/$nombre" "$RETENCION_FISCAL" || { EXT_ERROR="no se pudo subir la copia de cierre del año"; return 1; }
+    fi
   done
+  if [ -d "$DEST/archivo" ]; then
+    ext_subir copy "$DEST/archivo" archivo "$RETENCION_FISCAL" --include '*.age' || { EXT_ERROR="no se pudo subir el archivo fiscal"; return 1; }
+  fi
 }
 # Baja de B2 la última copia, la descifra con la clave del servidor, restaura la BD en una BD temporal y lee los tar
 comprobar_externo() {
