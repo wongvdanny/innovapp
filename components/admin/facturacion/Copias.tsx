@@ -42,7 +42,7 @@ export default function Copias() {
     }>
       <div style={{ padding: '10px 20px 0', fontSize: 12, color: C.gris, lineHeight: 1.6 }}>
         Copia automática cada día a las 03:30 (se conservan 30 días). <strong>Solo facturación</strong>: tablas de facturación + PDFs y adjuntos.
-        <strong> Completa</strong>: toda la base de datos de innovapp + PDFs y adjuntos. Contienen datos fiscales y personales: guárdalas cifradas.
+        <strong> Completa</strong>: toda la base de datos de innovapp + PDFs y adjuntos. Van cifradas (.age): para abrirlas hace falta tu clave privada (instrucciones en el LEEME.txt del ZIP).
       </div>
       {aviso && <div style={{ margin: '10px 20px 0', fontSize: 13, color: C.verde, fontWeight: 600 }}>✅ {aviso}</div>}
       <div style={{ overflowX: 'auto', marginTop: 10 }}>

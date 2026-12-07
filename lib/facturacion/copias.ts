@@ -12,6 +12,7 @@ import { FacturacionError } from './errores'
 // (root, vía una regla de sudoers sin argumentos) en /var/backups/innovapp (root:innovapp-bk, 750/640).
 // Aquí solo se listan y se sirven en streaming: los nombres de archivo NUNCA vienen del usuario,
 // se construyen a partir de una marca de tiempo validada.
+// Desde 2026-12 las copias van cifradas con age (<nombre>.age); se siguen sirviendo las antiguas sin cifrar.
 
 export const DIR_BACKUPS = path.resolve(process.env.FAC_BACKUP_DIR || '/var/backups/innovapp')
 export const SCRIPT_BACKUP = '/usr/local/sbin/innovapp-backup'
@@ -47,7 +48,8 @@ function sumas(): Map<string, string> {
   return m
 }
 
-function pieza(rel: string, shas: Map<string, string>): Pieza | null {
+function pieza(base: string, shas: Map<string, string>): Pieza | null {
+  const rel = fs.existsSync(path.join(DIR_BACKUPS, `${base}.age`)) ? `${base}.age` : base
   const ruta = path.join(DIR_BACKUPS, rel)
   try {
     const st = fs.statSync(ruta)
@@ -64,7 +66,7 @@ export function listarBackups(): Backup[] {
   for (const sub of ['db', 'fac', 'storage']) {
     let nombres: string[] = []
     try { nombres = fs.readdirSync(path.join(DIR_BACKUPS, sub)) } catch { continue }
-    for (const n of nombres) { const m = n.match(/_(\d{8}_\d{6})\.(dump|tar\.gz)$/); if (m) marcas.add(m[1]) }
+    for (const n of nombres) { const m = n.match(/_(\d{8}_\d{6})\.(dump|tar\.gz)(\.age)?$/); if (m) marcas.add(m[1]) }
   }
   return Array.from(marcas).sort().reverse().map(ts => {
     const r = RUTAS(ts)
@@ -88,7 +90,9 @@ export function piezasDescarga(ts: string, tipo: TipoCopia): Pieza[] {
 export const nombreZip = (ts: string, tipo: TipoCopia) => `innovapp-${tipo === 'facturacion' ? 'facturacion' : 'completo'}-${ts}.zip`
 
 function leeme(ts: string, tipo: TipoCopia, piezas: Pieza[]) {
-  const [bd] = piezas
+  const [bd, archivos] = piezas
+  const claro = (n: string) => n.replace(/\.age$/, '')
+  const cifrados = piezas.filter(p => p.nombre.endsWith('.age'))
   return [
     `Copia de seguridad de innovapp (${tipo === 'facturacion' ? 'solo facturación' : 'completa'}) · ${fechaDeTs(ts).replace('T', ' ')}`,
     '',
@@ -97,12 +101,13 @@ function leeme(ts: string, tipo: TipoCopia, piezas: Pieza[]) {
     '',
     'Comprobar integridad:  sha256sum -c SHA256SUMS',
     '',
+    ...(cifrados.length ? ['Descifrar (hace falta tu clave privada de age):', ...cifrados.map(p => `  age -d -i clave-privada.txt -o ${claro(p.nombre)} ${p.nombre}`), ''] : []),
     tipo === 'facturacion'
-      ? `Restaurar (tablas fac_* sobre innovapp_db, que ya debe tener la tabla "User"):\n  pg_restore --no-owner --clean --if-exists -d innovapp_db ${bd.nombre}`
-      : `Restaurar (base de datos completa, sobre una BD vacía):\n  createdb innovapp_db && pg_restore --no-owner -d innovapp_db ${bd.nombre}`,
-    `Archivos (PDFs de facturas, adjuntos de gastos, logo):\n  tar -xzf ${piezas[1].nombre} -C /var/www/innovapp/storage`,
+      ? `Restaurar (tablas fac_* sobre innovapp_db, que ya debe tener la tabla "User"):\n  pg_restore --no-owner --clean --if-exists -d innovapp_db ${claro(bd.nombre)}`
+      : `Restaurar (base de datos completa, sobre una BD vacía):\n  createdb innovapp_db && pg_restore --no-owner -d innovapp_db ${claro(bd.nombre)}`,
+    `Archivos (PDFs de facturas, adjuntos de gastos, logo):\n  tar -xzf ${claro(archivos.nombre)} -C /var/www/innovapp/storage`,
     '',
-    'Aviso: contiene datos fiscales y personales. Guárdala cifrada.',
+    'Aviso: contiene datos fiscales y personales. No dejes los archivos descifrados.',
   ].join('\n')
 }
 

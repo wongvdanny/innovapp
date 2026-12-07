@@ -56,6 +56,19 @@ describe('copias de seguridad (sin BD)', () => {
     expect(l[1].facturacion).toBeNull()
   })
 
+  it('copias cifradas (.age): se listan, se descargan y el LEEME explica cómo descifrar', async () => {
+    const TS = '20261207_033000'
+    for (const rel of [`db/innovapp_db_${TS}.dump.age`, `fac/innovapp_fac_${TS}.dump.age`, `storage/storage_facturacion_${TS}.tar.gz.age`]) fs.writeFileSync(path.join(DIR_BACKUPS, rel), 'age-encryption.org/v1')
+    expect(listarBackups()[0]).toMatchObject({ ts: TS, facturacion: { nombre: `innovapp_fac_${TS}.dump.age` } })
+    const tmp = path.join(DIR_BACKUPS, '..', `zip-age-${process.pid}.zip`)
+    await escribirZip(TS, 'completo', fs.createWriteStream(tmp))
+    const leeme = execFileSync('unzip', ['-p', tmp, 'LEEME.txt'], { encoding: 'utf8' })
+    expect(leeme).toContain(`age -d -i clave-privada.txt -o innovapp_db_${TS}.dump innovapp_db_${TS}.dump.age`)
+    expect(leeme).toContain(`-d innovapp_db innovapp_db_${TS}.dump\n`)
+    fs.rmSync(tmp)
+    for (const sub of ['db', 'fac', 'storage']) for (const n of fs.readdirSync(path.join(DIR_BACKUPS, sub))) if (n.endsWith('.age')) fs.rmSync(path.join(DIR_BACKUPS, sub, n))
+  })
+
   it('rechaza marcas y tipos manipulados (sin rutas del usuario)', () => {
     for (const ts of ['../../etc/passwd', '20261005_033000/../../x', '2026', '']) falla(() => piezasDescarga(ts, 'completo'), 'DATOS_INVALIDOS')
     falla(() => piezasDescarga(NUEVA, 'todo' as any), 'DATOS_INVALIDOS')
