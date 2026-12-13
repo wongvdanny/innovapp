@@ -60,16 +60,6 @@ const AREAS: Area[] = [
     img: { src: '/img/clinicas/avisos.webp', width: 1280, height: 900, alt: 'Lista de automatizaciones de Innovapp Clínica: avisos de cambio de cita, recordatorios, bonos y reseñas' },
   },
   {
-    id: 'agente-ia', titulo: 'Agente de IA', icono: Bot,
-    puntos: [
-      'Atiende por WhatsApp y reserva, mueve o cancela citas reales.',
-      'Envía formularios y presupuestos al paciente.',
-      'Avisa de que es una IA, no da consejo clínico y pasa a recepción lo urgente.',
-    ],
-    enlace: ['#agente', 'Ver cómo trabaja el agente'],
-    img: { src: '/img/clinicas/agente.webp', width: 1110, height: 400, alt: 'Configuración del agente de IA en Innovapp Clínica: tono, idioma y transcripciones desactivadas por defecto' },
-  },
-  {
     id: 'presupuestos', titulo: 'Presupuestos', icono: FileText,
     puntos: [
       'PDF con la marca del centro, con versiones y plantillas.',
@@ -115,6 +105,16 @@ const AREAS: Area[] = [
       'Doble factor en el acceso.',
     ],
     img: { src: '/img/clinicas/adaptacion.webp', width: 1280, height: 900, alt: 'Asistente de Innovapp Clínica para configurar el centro según su sector: dental, estética, fisioterapia, psicología, tráfico o general' },
+  },
+  {
+    id: 'agente-ia', titulo: 'Agente de IA (opcional)', icono: Bot,
+    puntos: [
+      'Atiende por WhatsApp y reserva, mueve o cancela citas reales.',
+      'Envía formularios y presupuestos al paciente.',
+      'Avisa de que es una IA, no da consejo clínico y pasa a recepción lo urgente.',
+    ],
+    enlace: ['#agente', 'Ver cómo trabaja el agente'],
+    img: { src: '/img/clinicas/agente.webp', width: 1110, height: 400, alt: 'Configuración del agente de IA en Innovapp Clínica: tono, idioma y transcripciones desactivadas por defecto' },
   },
 ]
 

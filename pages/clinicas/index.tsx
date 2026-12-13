@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  BellRing, CalendarCheck, CalendarX, CircleCheck, ClipboardList, Database, FileLock2, FileSignature, FolderOpen, History, KeyRound, Link2, Lock,
+  BellRing, Bot, CalendarCheck, CalendarX, CircleCheck, ClipboardList, Database, FileLock2, FileSignature, FolderOpen, History, KeyRound, Link2, Lock,
   MapPin, MessageSquareOff, PhoneCall, Receipt, ShieldCheck, Ticket, UserCheck, type LucideIcon,
 } from 'lucide-react'
 import Seo from '../../components/Seo'
@@ -57,14 +57,15 @@ const SEGURIDAD: [LucideIcon, string][] = [
 ]
 
 const BENEFICIOS: [LucideIcon, string][] = [
-  [CalendarCheck, 'Agenda y citas que se gestionan solas, con el agente de IA por WhatsApp'],
+  [CalendarCheck, 'Agenda por profesional, sede y sala, sin dobles reservas'],
   [FileSignature, 'Formularios y consentimientos firmados desde el móvil'],
   [BellRing, 'Recordatorios y avisos automáticos: menos pacientes que no se presentan'],
   [MapPin, 'Asignación automática de profesional y sede'],
   [Ticket, 'Presupuestos con firma online y bonos de sesiones'],
-  [Receipt, 'Facturación preparada para Verifactu y exportación a la gestoría'],
+  [FileLock2, 'Facturación preparada para Verifactu y exportación a la gestoría'],
   [FolderOpen, 'Documentos, fotos, informes y derivaciones en la ficha'],
   [ShieldCheck, 'Datos cifrados, instalación propia por centro, diseñado para el RGPD'],
+  [Bot, 'Opcional: agente de IA que atiende WhatsApp y teléfono'],
 ]
 
 const GARANTIAS: string[] = [
@@ -101,14 +102,14 @@ const FAQ_CLINICAS: FaqItem[] = [
   },
 ]
 
-const DESCRIPCION_CLINICAS = 'Agenda, pacientes, formularios, presupuestos, bonos y facturación con un agente de IA que atiende por WhatsApp. Para clínicas dentales, estética, fisioterapia y más.'
+const DESCRIPCION_CLINICAS = 'Software de gestión para clínicas: agenda, pacientes, formularios, presupuestos, bonos y facturación preparada para Verifactu. Con automatización por IA opcional.'
 
 export default function Clinicas() {
   const probar = enlaceProbarDemo()
   return (
     <>
       <Seo
-        title="Software de gestión para clínicas con agente de IA | Innovapp Clínica"
+        title="Software de gestión para clínicas, pago único | Innovapp Clínica"
         description={DESCRIPCION_CLINICAS}
         canonical="/clinicas"
         jsonLd={[
@@ -144,10 +145,10 @@ export default function Clinicas() {
             <div>
               <span style={{ ...etiqueta, color: ACENTO_SOBRE_OSCURO }}>Innovapp Clínica</span>
               <h1 style={{ fontSize: 'clamp(29px,4.6vw,48px)', fontWeight: 800, letterSpacing: -1.2, lineHeight: 1.12, color: 'white', margin: '0 0 18px' }}>
-                Tus pacientes piden cita, rellenan sus formularios y firman su consentimiento <span style={{ color: ACENTO_SOBRE_OSCURO }}>sin que recepción coja el teléfono</span>
+                El software de gestión para tu clínica: <span style={{ color: ACENTO_SOBRE_OSCURO }}>agenda, pacientes y facturación en un solo panel</span>
               </h1>
               <p style={{ fontSize: 'clamp(16px,2vw,18px)', color: 'rgba(255,255,255,.8)', lineHeight: 1.65, margin: '0 0 28px' }}>
-                Agenda, pacientes, formularios, presupuestos, bonos y facturación en un único panel, con un agente de IA que atiende por WhatsApp. Para clínicas dentales, estética, fisioterapia, psicología, accidentes de tráfico y consultas.
+                Fichas cifradas, agenda por profesional y sala, formularios con firma en el móvil, recordatorios, presupuestos, bonos y facturación preparada para Verifactu. Y, si quieres, un agente de IA que atiende el WhatsApp por ti. Para clínicas dentales, estética, fisioterapia, psicología, accidentes de tráfico y consultas.
               </p>
               <div className="cl-ctas">
                 <a {...enlaceDemo()} data-cta="clinicas_hero" style={ctaPrincipal}>Solicitar demostración</a>
@@ -156,7 +157,7 @@ export default function Clinicas() {
                 </a>
               </div>
               <p style={{ fontSize: 14, color: 'rgba(255,255,255,.72)', margin: '18px 0 0' }}>
-                Pago único por licencia · Implantación incluida · Una instalación por centro
+                Pago único por licencia · Preparado para Verifactu · Implantación incluida
               </p>
             </div>
             <div style={{ borderRadius: 'var(--radio-md)', overflow: 'hidden', border: '1px solid rgba(255,255,255,.12)', boxShadow: '0 24px 60px rgba(0,0,0,.45)', background: 'white' }}>
@@ -183,8 +184,19 @@ export default function Clinicas() {
           </div>
         </section>
 
-        {/* 3. Cómo funciona */}
-        <section id="como-funciona" style={{ padding: 'var(--seccion-y) 16px', background: 'var(--gris-50)' }}>
+        {/* 3. Funcionalidades */}
+        <section id="funcionalidades" style={{ padding: 'var(--seccion-y) 16px', background: 'var(--gris-50)' }}>
+          <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+            <div style={{ textAlign: 'center' }}>
+              <h2 style={h2}>Todo tu centro en un único panel</h2>
+              <p style={intro}>Pacientes, agenda, formularios, avisos, presupuestos, bonos, facturación y documentos. Funciona solo o conectado a tu programa actual. Capturas con datos ficticios.</p>
+            </div>
+            <Funcionalidades />
+          </div>
+        </section>
+
+        {/* 4. Cómo funciona */}
+        <section id="como-funciona" style={{ padding: 'var(--seccion-y) 16px', background: 'white' }}>
           <div style={{ maxWidth: 1100, margin: '0 auto' }}>
             <div style={{ textAlign: 'center' }}>
               <h2 style={h2}>Cómo funciona, del primer mensaje a la factura</h2>
@@ -192,7 +204,7 @@ export default function Clinicas() {
             </div>
             <ol className="cl-grid4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
               {PASOS.map(([titulo, texto], i) => (
-                <li key={titulo} style={tarjeta}>
+                <li key={titulo} style={{ ...tarjeta, background: 'var(--gris-50)' }}>
                   <span aria-hidden style={{ width: 36, height: 36, borderRadius: 10, background: CLINICA_ACENTO, color: 'white', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>{i + 1}</span>
                   <h3 style={{ fontSize: 17, fontWeight: 700, color: '#1e1e1e', margin: '0 0 6px' }}>{titulo}</h3>
                   <p style={{ fontSize: 15, color: 'var(--gris-600)', lineHeight: 1.6, margin: 0 }}>{texto}</p>
@@ -205,15 +217,15 @@ export default function Clinicas() {
           </div>
         </section>
 
-        {/* 4. Agente */}
-        <section id="agente" style={{ padding: 'var(--seccion-y) 16px', background: 'white' }}>
+        {/* 5. Agente (opcional) */}
+        <section id="agente" style={{ padding: 'var(--seccion-y) 16px', background: 'var(--gris-50)' }}>
           <div className="cl-dos">
             <div style={{ display: 'flex', justifyContent: 'center' }}><ChatWhatsApp /></div>
             <div>
-              <span style={etiqueta}>Agente de IA</span>
-              <h2 style={h2}>Un agente de IA que atiende el WhatsApp de tu clínica</h2>
+              <span style={etiqueta}>Opcional · Automatización con IA</span>
+              <h2 style={h2}>Y cuando quieras, un agente de IA que atiende por ti</h2>
               <p style={{ fontSize: 16, color: 'var(--gris-600)', lineHeight: 1.7, margin: '0 0 20px' }}>
-                Trabaja sobre tu agenda real, a cualquier hora. También puede atender por teléfono.
+                Clínica funciona perfectamente sin IA. Si lo activas, el agente atiende el WhatsApp (y el teléfono) a cualquier hora y trabaja sobre la misma agenda y fichas del panel.
               </p>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 12 }}>
                 {AGENTE.map(t => (
@@ -229,19 +241,22 @@ export default function Clinicas() {
           </div>
         </section>
 
-        {/* 5. Funcionalidades */}
-        <section id="funcionalidades" style={{ padding: 'var(--seccion-y) 16px', background: 'var(--gris-50)' }}>
-          <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-            <div style={{ textAlign: 'center' }}>
-              <h2 style={h2}>Funcionalidades, área por área</h2>
-              <p style={intro}>Diez áreas que se activan por módulo. Capturas con datos ficticios.</p>
+        {/* 6. Verifactu */}
+        <section id="verifactu" style={{ padding: 'var(--seccion-y) 16px', background: 'white' }}>
+          <div style={{ ...tarjeta, maxWidth: 820, margin: '0 auto', background: 'var(--gris-50)', display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+            <div style={{ ...icono, marginBottom: 0, flexShrink: 0 }}><Icono icono={FileLock2} /></div>
+            <div style={{ flex: '1 1 280px' }}>
+              <span style={etiqueta}>Facturación</span>
+              <h2 style={h2}>Preparado para Verifactu</h2>
+              <p style={{ fontSize: 16, color: 'var(--gris-600)', lineHeight: 1.7, margin: 0 }}>
+                Las facturas se guardan en un registro encadenado según el reglamento, listo para vincularse con la AEAT a través de un proveedor certificado cuando sea obligatorio. Mientras tanto, exportas la facturación para tu gestoría.
+              </p>
             </div>
-            <Funcionalidades />
           </div>
         </section>
 
-        {/* 6. Sectores */}
-        <section id="sectores" style={{ padding: 'var(--seccion-y) 16px', background: 'white' }}>
+        {/* 7. Sectores */}
+        <section id="sectores" style={{ padding: 'var(--seccion-y) 16px', background: 'var(--gris-50)' }}>
           <div style={{ maxWidth: 1100, margin: '0 auto', textAlign: 'center' }}>
             <h2 style={h2}>Para tu especialidad</h2>
             <p style={intro}>El mismo sistema, configurado para tu especialidad desde el primer día, sin desarrollos a medida.</p>
@@ -258,7 +273,7 @@ export default function Clinicas() {
           </div>
         </section>
 
-        {/* 7. Seguridad */}
+        {/* 8. Seguridad */}
         <section id="seguridad" style={{ padding: 'var(--seccion-y) 16px', background: '#12181a' }}>
           <div style={{ maxWidth: 1100, margin: '0 auto' }}>
             <div style={{ textAlign: 'center' }}>
@@ -276,8 +291,8 @@ export default function Clinicas() {
           </div>
         </section>
 
-        {/* 8. Beneficios y presupuesto (id «licencias» se mantiene por las anclas existentes) */}
-        <section id="licencias" style={{ padding: 'var(--seccion-y) 16px', background: 'var(--gris-50)' }}>
+        {/* 9. Beneficios y presupuesto (id «licencias» se mantiene por las anclas existentes) */}
+        <section id="licencias" style={{ padding: 'var(--seccion-y) 16px', background: 'white' }}>
           <div style={{ maxWidth: 1100, margin: '0 auto' }}>
             <div style={{ textAlign: 'center' }}>
               <h2 style={h2}>Todo lo que tu centro necesita, en un solo sistema</h2>
@@ -308,12 +323,12 @@ export default function Clinicas() {
           </div>
         </section>
 
-        {/* 9. FAQ */}
+        {/* 10. FAQ */}
         <div id="faq">
           <Faq items={FAQ_CLINICAS} titulo="Preguntas frecuentes sobre Innovapp Clínica" tema="marca" />
         </div>
 
-        {/* 10. Demo */}
+        {/* 11. Demo */}
         <section id="demo" style={{ padding: 'var(--seccion-y) 16px', background: 'rgba(15,157,138,.07)', scrollMarginTop: 80 }}>
           <div style={{ maxWidth: 1100, margin: '0 auto' }}>
             <FormularioDemo />

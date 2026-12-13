@@ -12,7 +12,7 @@ import { CLINICA_ACENTO, CLINICA_ACENTO_TEXTO } from '../../lib/constants'
 import { SECTORES_CLINICA, sectorPorSlug, type SectorClinica } from '../../lib/clinicas-sectores'
 
 const COMO_FUNCIONA: [string, string][] = [
-  ['El paciente escribe', 'Por WhatsApp, teléfono, la web o en persona. El agente de IA le ofrece huecos reales.'],
+  ['El paciente pide cita', 'Por WhatsApp, teléfono, la web o en persona. Con el agente de IA opcional, se le ofrecen huecos reales a cualquier hora.'],
   ['Formulario antes de la cita', 'Alta, anamnesis y consentimiento por enlace, con firma en el móvil.'],
   ['Cita y recordatorios', 'Profesional y sede asignados, y recordatorios automáticos con confirmar o cancelar.'],
   ['Presupuesto, bono y factura', 'Todo queda en la ficha del paciente y en un único panel.'],
@@ -67,7 +67,7 @@ export default function SectorClinicaPage({ sector: s }: { sector: SectorClinica
               <a {...probar} data-cta={`clinicas_${s.slug}_probar`} style={ctaSecundarioOscuro}>Probar la demo</a>
             </div>
             <p style={{ fontSize: 14, color: 'rgba(255,255,255,.72)', margin: '18px 0 0' }}>
-              Pago único por licencia · Implantación incluida · Una instalación por centro
+              Pago único por licencia · Preparado para Verifactu · Implantación incluida
             </p>
           </div>
         </section>
@@ -79,7 +79,7 @@ export default function SectorClinicaPage({ sector: s }: { sector: SectorClinica
               <span style={etiqueta}>Motivos de consulta</span>
               <h2 style={h2}>Los motivos de tu consulta, ya configurados</h2>
               <p style={{ fontSize: 16, color: 'var(--gris-600)', lineHeight: 1.7, margin: '0 0 20px' }}>
-                El agente pregunta el motivo solo para dar la cita adecuada: es una gestión administrativa, nunca un triaje clínico.
+                El motivo se pide solo para dar la cita adecuada: es una gestión administrativa, nunca un triaje clínico.
               </p>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {s.motivos.map(m => (
@@ -132,8 +132,8 @@ export default function SectorClinicaPage({ sector: s }: { sector: SectorClinica
               ))}
             </ol>
             <ul style={{ listStyle: 'none', padding: 0, margin: '28px auto 0', maxWidth: 720, display: 'grid', gap: 8 }}>
-              <Check>El agente avisa de que es una IA, no da consejo clínico y pasa a recepción lo urgente.</Check>
               <Check>Diseñado para el RGPD: datos cifrados, doble factor, roles y registro de auditoría.</Check>
+              <Check>Si activas el agente de IA, avisa de que es una IA, no da consejo clínico y pasa a recepción lo urgente.</Check>
             </ul>
             <p style={{ textAlign: 'center', margin: '24px 0 0' }}>
               <Link href="/clinicas#como-funciona" style={{ fontSize: 15, fontWeight: 700, color: CLINICA_ACENTO_TEXTO }}>Ver todas las funciones de Innovapp Clínica →</Link>
