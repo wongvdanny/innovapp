@@ -26,6 +26,7 @@ module.exports = {
     '/hoja*.html',
     '/pdfs/*',
     '/webgratis/gracias',
+    '/acertijos-s1/gracias',
     '/software-clinicas-dentales',
   ],
   changefreq: 'weekly',

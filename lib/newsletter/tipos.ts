@@ -1,6 +1,6 @@
 // Constantes de la newsletter (sin prisma: se usan también en el navegador).
 
-export const SECTORES = { inmobiliaria: 'Inmobiliaria', restaurante: 'Restaurante', ecommerce: 'E-commerce', otro: 'Otro' } as const
+export const SECTORES = { inmobiliaria: 'Inmobiliaria', restaurante: 'Restaurante', ecommerce: 'E-commerce', lectores: 'Lectores (libros)', otro: 'Otro' } as const
 export type Sector = keyof typeof SECTORES
 
 export const ESTADOS = { pendiente: 'Pendiente', confirmado: 'Confirmado', baja: 'Baja', rebotado: 'Rebotado' } as const

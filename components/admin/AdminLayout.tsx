@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { ReactNode, useEffect, useState } from 'react'
 import {
-  LayoutDashboard, Package, Users, Wrench, Calculator, Receipt, Megaphone, Settings, Gift,
+  LayoutDashboard, Package, Users, Wrench, Calculator, Receipt, Megaphone, Settings, Magnet,
   ArrowLeft, Menu, PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react'
 import Logo from '../Logo'
@@ -17,7 +17,7 @@ const NAV = [
   { href: '/admin/contabilidad', label: 'Contabilidad', Icono: Calculator },
   { href: '/admin/facturacion', label: 'Facturación', Icono: Receipt },
   { href: '/admin/contenido', label: 'Contenido', Icono: Megaphone },
-  { href: '/admin/promo-webgratis', label: 'Promo webgratis', Icono: Gift },
+  { href: '/admin/captacion', label: 'Captación', Icono: Magnet },
   { href: '/admin/ajustes', label: 'Ajustes', Icono: Settings },
 ]
 

@@ -62,8 +62,9 @@ export default function App({ Component, pageProps }: AppProps) {
         html, body { font-family: var(--font-gabarito), system-ui, sans-serif; }
       `}</style>
       <Component {...pageProps} />
+      {/* La burbuja comercial tampoco sale en el solucionario del libro: taparía el formulario en el móvil */}
       {/* Ni burbuja ni banner en el panel (/admin) ni en /licitaciones: el consentimiento se queda en el default denegado */}
-      {!enPanel && <WhatsAppBubble />}
+      {!enPanel && !router.pathname.startsWith('/acertijos') && <WhatsAppBubble />}
       {!enPanel && <CookieBanner />}
     </>
   )

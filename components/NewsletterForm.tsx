@@ -74,7 +74,7 @@ export default function NewsletterForm({ tono = 'oscuro', sector: sectorInicial 
             onChange={e => set('empresa', e.target.value)} style={{ ...c.input, flex: '1 1 180px', width: 'auto' }} />
           <label htmlFor={`${idBase}-sector`} style={{ position: 'absolute', left: -9999 }}>Sector</label>
           <select id={`${idBase}-sector`} name="sector" value={f.sector} onChange={e => set('sector', e.target.value)} style={{ ...c.input, flex: '1 1 180px', width: 'auto' }}>
-            {Object.entries(SECTORES).map(([k, l]) => <option key={k} value={k} style={{ color: '#1e1e1e' }}>{l}</option>)}
+            {Object.entries(SECTORES).filter(([k]) => k !== 'lectores').map(([k, l]) => <option key={k} value={k} style={{ color: '#1e1e1e' }}>{l}</option>)}
           </select>
         </div>
       )}

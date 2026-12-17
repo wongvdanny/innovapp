@@ -502,7 +502,7 @@ export async function sendPromoDentro(e: PromoEmail) {
   if (error) throw new Error(`Resend: ${error.name} — ${error.message}`)
 }
 
-/** Aviso a un ganador (se envía a mano desde /admin/promo-webgratis). Acepta respondiendo al email. */
+/** Aviso a un ganador (se envía a mano desde /admin/captacion). Acepta respondiendo al email. */
 export async function sendPromoSeleccionado(e: PromoEmail) {
   const { error } = await resend.emails.send({
     from: REMITENTE_PROMO,
@@ -534,7 +534,7 @@ export async function sendPromoSeleccionado(e: PromoEmail) {
   if (error) throw new Error(`Resend: ${error.name} — ${error.message}`)
 }
 
-/** Aviso a un suplente (se envía a mano desde /admin/promo-webgratis). */
+/** Aviso a un suplente (se envía a mano desde /admin/captacion). */
 export async function sendPromoSuplente(e: PromoEmail, orden: number) {
   const { error } = await resend.emails.send({
     from: REMITENTE_PROMO,
@@ -611,4 +611,27 @@ export async function sendTransferenciaEmail(m: TransferenciaEmail) {
   // El SDK de Resend no lanza en errores de API: hay que mirar `error`
   if (error) throw new Error(`Resend: ${error.message}`)
   return data?.id
+}
+
+/** Solucionario de «101 acertijos» (/acertijos-s1): enlace personal de descarga del PDF. */
+export async function sendSolucionario(r: { email: string; nombre: string; token: string }) {
+  const enlace = `${URL_SITIO}/api/captacion/solucionario?t=${r.token}`
+  const { error } = await resend.emails.send({
+    from: FROM_NOTIFICACIONES,
+    to: r.email,
+    replyTo: CONTACT_EMAIL,
+    subject: 'Aquí tienes las soluciones de «101 acertijos»',
+    html: `
+    <div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:32px;color:#14203f">
+      <h2 style="font-size:20px;margin:0 0 16px">Hola, ${escapeHtml(r.nombre)}:</h2>
+      <p style="font-size:15px;line-height:1.7;margin:0">Este es el solucionario de «101 acertijos» (Serie 1, primera edición), en PDF y con la misma numeración que el libro.</p>
+      <p style="margin:24px 0"><a href="${enlace}" style="display:inline-block;background:#ffd447;color:#14203f;font-weight:700;text-decoration:none;padding:14px 26px;border-radius:12px">Descargar las soluciones</a></p>
+      <p style="font-size:15px;line-height:1.7;margin:0">Guarda este correo: puedes volver a descargarlo cuando quieras. Si alguna respuesta no te cuadra, contesta a este mensaje y lo miramos.</p>
+      <p style="font-size:12px;color:#5c6478;line-height:1.6;margin:28px 0 0;border-top:1px solid #e3e6ee;padding-top:16px">
+        Recibes este correo porque pediste el solucionario en innovapp.es/acertijos-s1. Si no fuiste tú, ignóralo.
+        Responsable: ${escapeHtml(LEGAL_OWNER)} (${escapeHtml(LEGAL_TRADE_NAME)}). Derechos: acceso, rectificación, supresión y otros en ${CONTACT_EMAIL}. <a href="${URL_SITIO}/privacidad" style="color:#5c6478">Política de privacidad</a>.</p>
+    </div>`,
+    text: `Hola, ${r.nombre}:\n\nEste es el solucionario de «101 acertijos» (Serie 1, primera edición), en PDF y con la misma numeración que el libro.\n\nDescargar las soluciones: ${enlace}\n\nGuarda este correo: puedes volver a descargarlo cuando quieras. Si alguna respuesta no te cuadra, contesta a este mensaje y lo miramos.\n\nRecibes este correo porque pediste el solucionario en innovapp.es/acertijos-s1. Si no fuiste tú, ignóralo.\nResponsable: ${LEGAL_OWNER} (${LEGAL_TRADE_NAME}). Privacidad: ${URL_SITIO}/privacidad\n`,
+  })
+  if (error) throw new Error(`Resend: ${error.name} — ${error.message}`)
 }

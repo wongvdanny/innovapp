@@ -31,8 +31,10 @@ export function historial(db: Db, suscriptorId: string, accion: string, detalle?
  * Alta desde el formulario público. Nunca revela si el email ya existía.
  * Confirmado → no hace nada; pendiente → reenvía la confirmación (como mucho cada 2 min);
  * baja/rebotado/nuevo → «pendiente» con el consentimiento nuevo y correo de confirmación.
+ * `formulario`: texto exacto de la casilla si no es el del formulario general, y de dónde viene.
  */
-export async function altaPublica(b: { email: unknown; nombre?: unknown; empresa?: unknown; sector?: unknown }, ip: string | null) {
+export async function altaPublica(b: { email: unknown; nombre?: unknown; empresa?: unknown; sector?: unknown }, ip: string | null,
+  formulario: { texto: string; via?: string } = { texto: TEXTO_CONSENTIMIENTO_WEB }) {
   const email = normalizarEmail(b.email)
   if (!EMAIL_RE.test(email)) throw err('El email no es válido')
   const previo = await prisma.newsletter_suscriptores.findUnique({ where: { email } })
@@ -46,7 +48,7 @@ export async function altaPublica(b: { email: unknown; nombre?: unknown; empresa
     empresa: txt(b.empresa) ?? previo?.empresa ?? null,
     sector: esSector(b.sector) ? (b.sector as Sector) : previo?.sector ?? 'otro',
     estado: 'pendiente', origen: 'formulario_web', consentimiento_medio: null, consentimiento_nota: null,
-    consentimiento_texto: TEXTO_CONSENTIMIENTO_WEB, consentimiento_fecha: ahora, consentimiento_ip: ip,
+    consentimiento_texto: formulario.texto, consentimiento_fecha: ahora, consentimiento_ip: ip,
     token_confirmacion_hash: hashToken(token), confirmacion_enviada_at: ahora, confirmado_at: null,
     baja_at: null, baja_motivo: null, rebotado_at: null, updated_at: ahora,
   }
@@ -55,7 +57,7 @@ export async function altaPublica(b: { email: unknown; nombre?: unknown; empresa
       ? await tx.newsletter_suscriptores.update({ where: { id: previo.id }, data: datos })
       : await tx.newsletter_suscriptores.create({ data: { ...datos, email, token_baja: nuevoToken() } })
     await historial(tx, s.id, previo ? (previo.estado === 'pendiente' ? 'reenvio_confirmacion' : 'resuscripcion') : 'alta',
-      { origen: 'formulario_web', estado_previo: previo?.estado ?? null }, ip)
+      { origen: 'formulario_web', ...(formulario.via ? { via: formulario.via } : {}), estado_previo: previo?.estado ?? null }, ip)
     return s
   })
   await enviarConfirmacion(s, token)

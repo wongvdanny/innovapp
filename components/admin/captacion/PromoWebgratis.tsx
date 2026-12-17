@@ -1,9 +1,6 @@
-import { GetServerSideProps } from 'next'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import AdminLayout from '../../components/admin/AdminLayout'
-import { Badge, Button, Column, DataTable, EmptyState, Field, KpiCard, KpiGrid, Modal, Notice, Section, Tono, fecha, useFlash } from '../../components/admin/ui'
-import { exigirAdmin } from '../../lib/facturacion/api'
-import { DIAS_ACEPTAR, DIAS_MATERIAL, MAX_SUPLENTES, MAX_WEBS, PROVINCIAS, SECTORES_PROMO } from '../../lib/promo/config'
+import { Badge, Button, Column, DataTable, EmptyState, Field, KpiCard, KpiGrid, Modal, Notice, Section, Tono, fecha, useFlash } from '../ui'
+import { DIAS_ACEPTAR, DIAS_MATERIAL, MAX_SUPLENTES, MAX_WEBS, PROVINCIAS, SECTORES_PROMO } from '../../../lib/promo/config'
 
 type Entrada = {
   id: string; name: string; businessName: string; sector: string; city: string; province: string; email: string; phone: string
@@ -109,6 +106,7 @@ function Ficha({ e, onCerrar, onGuardado }: { e: Entrada; onCerrar: () => void; 
   )
 }
 
+/** Pestaña «Webgratis» de /admin/captacion: selección de ganadores y suplentes. */
 export default function PromoWebgratis() {
   const [entradas, setEntradas] = useState<Entrada[] | null>(null)
   const [kpis, setKpis] = useState<Kpis | null>(null)
@@ -172,7 +170,7 @@ export default function PromoWebgratis() {
   const top = (l: [string, number][]) => l.slice(0, 3).map(([n, c]) => `${n} (${c})`).join(', ') || '—'
 
   return (
-    <AdminLayout title="Promo webgratis">
+    <div className="adm-stack">
       <Flash />
       {kpis && (
         <KpiGrid>
@@ -225,8 +223,6 @@ export default function PromoWebgratis() {
         <p className="adm-muted adm-peq" style={{ marginTop: 10 }}>{filtradas.length} de {entradas?.length ?? 0} · pulsa una fila para ver el negocio, marcar Instagram, el estado y las notas.</p>
       </Section>
       {abierta && <Ficha e={abierta} onCerrar={() => setAbierta(null)} onGuardado={msg => { setAbierta(null); show(true, msg); cargar() }} />}
-    </AdminLayout>
+    </div>
   )
 }
-
-export const getServerSideProps: GetServerSideProps = async ctx => (await exigirAdmin(ctx)) ?? { props: {} }

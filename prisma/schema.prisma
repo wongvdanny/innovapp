@@ -636,3 +636,37 @@ model newsletter_descargas {
   @@index([archivo_id, created_at], map: "newsletter_descargas_archivo_idx")
   @@index([envio_id], map: "newsletter_descargas_envio_idx")
 }
+
+// Captación: registros de todas las campañas (sql/2026-12-17_captacion.sql)
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model captacion_registros {
+  id                   String    @id @default(dbgenerated("(gen_random_uuid())::text"))
+  campana              String
+  medio                String    @default("directo")
+  nombre               String
+  email                String
+  datos                Json      @default("{}")
+  novedades            Boolean   @default(false)
+  consentimiento_texto String
+  ip                   String?
+  user_agent           String?
+  token                String    @unique
+  enviado_at           DateTime? @db.Timestamptz(6)
+  descargas            Int       @default(0)
+  descargado_at        DateTime? @db.Timestamptz(6)
+  notas                String?
+  created_at           DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@unique([campana, email])
+  @@index([created_at(sort: Desc)], map: "captacion_registros_created_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model captacion_archivos {
+  campana    String   @id
+  nombre     String
+  ruta       String
+  bytes      Int
+  subido_por String?
+  subido_at  DateTime @default(now()) @db.Timestamptz(6)
+}
