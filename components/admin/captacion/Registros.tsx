@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Badge, Button, Column, DataTable, EmptyState, Field, KpiCard, KpiGrid, Modal, Notice, Section, Tono, fecha, useFlash } from '../ui'
-import { CAMPANAS, nombreCampana } from '../../../lib/captacion/config'
 
 type Registro = {
-  id: string; campana: string; medio: string; nombre: string; email: string; datos: Record<string, string>; novedades: boolean
+  id: string; campana: string; medio: string; nombre: string | null; email: string | null; telefono: string | null; datos: Record<string, string>; novedades: boolean
   consentimiento_texto: string; ip: string | null; enviado_at: string | null; descargas: number; descargado_at: string | null
   notas: string | null; created_at: string; boletin: string | null; editable: boolean
 }
+type Campana = { slug: string; nombre: string; tipo: string; entrega_pdf: boolean }
 type Pdf = { campana: string; archivo: { nombre: string; bytes: number; subido_at: string } | null }
 
 const API = '/api/admin/captacion'
@@ -27,7 +27,7 @@ function Novedades({ r }: { r: Registro }) {
   return <Badge tone={tono}>{t}</Badge>
 }
 
-function FilaPdf({ p, alTerminar }: { p: Pdf; alTerminar: (ok: boolean, msg: string) => void }) {
+function FilaPdf({ p, nombre, alTerminar }: { p: Pdf; nombre: string; alTerminar: (ok: boolean, msg: string) => void }) {
   const [subiendo, setSubiendo] = useState(false)
   const subir = async (f?: File) => {
     if (!f) return
@@ -41,7 +41,7 @@ function FilaPdf({ p, alTerminar }: { p: Pdf; alTerminar: (ok: boolean, msg: str
   return (
     <div className="adm-fila" style={{ justifyContent: 'space-between' }}>
       <div>
-        <div className="adm-fuerte">{nombreCampana(p.campana)}</div>
+        <div className="adm-fuerte">{nombre}</div>
         <div className="adm-muted adm-peq">{p.archivo ? `${p.archivo.nombre} · ${tamano(p.archivo.bytes)} · subido el ${fecha(p.archivo.subido_at)}` : 'Sin PDF'}</div>
       </div>
       <div className="adm-fila">
@@ -55,7 +55,7 @@ function FilaPdf({ p, alTerminar }: { p: Pdf; alTerminar: (ok: boolean, msg: str
   )
 }
 
-function Ficha({ r, onCerrar, onHecho }: { r: Registro; onCerrar: () => void; onHecho: (msg: string) => void }) {
+function Ficha({ r, campana, onCerrar, onHecho }: { r: Registro; campana?: Campana; onCerrar: () => void; onHecho: (msg: string) => void }) {
   const [notas, setNotas] = useState(r.notas ?? '')
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
@@ -65,16 +65,15 @@ function Ficha({ r, onCerrar, onHecho }: { r: Registro; onCerrar: () => void; on
     setOcupado(false)
     if (x.ok) onHecho(msg); else setError(x.error)
   }
-  const campos = CAMPANAS[r.campana]?.campos ?? {}
   return (
-    <Modal title={r.nombre} onClose={onCerrar} width={600}>
+    <Modal title={r.nombre || r.email || r.telefono} onClose={onCerrar} width={600}>
       <div className="adm-stack" style={{ gap: 14 }}>
         <p className="adm-muted" style={{ margin: 0, lineHeight: 1.7 }}>
-          {r.email}<br />
-          {nombreCampana(r.campana)} · medio: {r.medio} · {fechaHora(r.created_at)}
-          {CAMPANAS[r.campana]?.pdf && <><br />{r.enviado_at ? `Último envío: ${fechaHora(r.enviado_at)}` : 'Email sin enviar'} · {r.descargado_at ? `Descargas: ${r.descargas} (última, ${fechaHora(r.descargado_at)})` : 'sin descargas'}</>}
+          {[r.email, r.telefono].filter(Boolean).join(' · ')}<br />
+          {campana?.nombre ?? r.campana} · medio: {r.medio} · {fechaHora(r.created_at)}
+          {campana?.entrega_pdf && <><br />{r.enviado_at ? `Último envío: ${fechaHora(r.enviado_at)}` : 'Email sin enviar'} · {r.descargado_at ? `Descargas: ${r.descargas} (última, ${fechaHora(r.descargado_at)})` : 'sin descargas'}</>}
         </p>
-        {Object.entries(r.datos ?? {}).map(([k, v]) => <div key={k}><span className="adm-muted">{campos[k] ?? k}:</span> {String(v)}</div>)}
+        {Object.entries(r.datos ?? {}).map(([k, v]) => <div key={k}><span className="adm-muted">{k}:</span> {String(v)}</div>)}
         <div>
           <div className="adm-fuerte" style={{ marginBottom: 4 }}>Consentimiento</div>
           <p className="adm-muted adm-peq" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{r.consentimiento_texto}{r.ip && `\nIP: ${r.ip}`}</p>
@@ -86,8 +85,8 @@ function Ficha({ r, onCerrar, onHecho }: { r: Registro; onCerrar: () => void; on
         {r.editable && (
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
             <Button variant="peligro" disabled={ocupado} style={{ marginRight: 'auto' }}
-              onClick={() => window.confirm(`¿Borrar el registro de ${r.email}? No se puede deshacer y su enlace de descarga dejará de funcionar.`) && hacer(`${API}?id=${r.id}`, { method: 'DELETE' }, 'Registro borrado')}>Borrar</Button>
-            {CAMPANAS[r.campana]?.pdf && <Button disabled={ocupado} onClick={() => hacer(API, json('POST', { id: r.id }), `Email reenviado a ${r.email}`)}>Reenviar email</Button>}
+              onClick={() => window.confirm(`¿Borrar el registro de ${r.nombre || r.email || r.telefono}? No se puede deshacer y su enlace de descarga dejará de funcionar.`) && hacer(`${API}?id=${r.id}`, { method: 'DELETE' }, 'Registro borrado')}>Borrar</Button>
+            {campana?.entrega_pdf && r.email && <Button disabled={ocupado} onClick={() => hacer(API, json('POST', { id: r.id }), `Email reenviado a ${r.email}`)}>Reenviar email</Button>}
             <Button variant="primario" disabled={ocupado} onClick={() => hacer(API, json('PUT', { id: r.id, notas }), 'Notas guardadas')}>Guardar notas</Button>
           </div>
         )}
@@ -100,6 +99,7 @@ function Ficha({ r, onCerrar, onHecho }: { r: Registro; onCerrar: () => void; on
 export default function Registros() {
   const [registros, setRegistros] = useState<Registro[] | null>(null)
   const [archivos, setArchivos] = useState<Pdf[]>([])
+  const [campanas, setCampanas] = useState<Campana[]>([])
   const [f, setF] = useState({ q: '', campana: '', medio: '' })
   const [abierto, setAbierto] = useState<Registro | null>(null)
   const { show, Flash } = useFlash()
@@ -107,28 +107,30 @@ export default function Registros() {
   const cargar = useCallback(async () => {
     const r = await llamar(API)
     if (!r.ok) return show(false, `No se han podido cargar los registros: ${r.error}`)
-    setRegistros(r.d.registros); setArchivos(r.d.archivos)
+    setRegistros(r.d.registros); setArchivos(r.d.archivos); setCampanas(r.d.campanas)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { cargar() }, [cargar])
 
+  const campana = (slug: string) => campanas.find(c => c.slug === slug)
+  const nombreCampana = (slug: string) => campana(slug)?.nombre ?? slug
   const todos = useMemo(() => registros ?? [], [registros])
   const medios = useMemo(() => Array.from(new Set(todos.map(r => r.medio))).sort(), [todos])
   const filtrados = useMemo(() => {
     const q = f.q.trim().toLowerCase()
     return todos.filter(r => (!f.campana || r.campana === f.campana) && (!f.medio || r.medio === f.medio)
-      && (!q || `${r.nombre} ${r.email} ${Object.values(r.datos ?? {}).join(' ')}`.toLowerCase().includes(q)))
+      && (!q || `${r.nombre ?? ''} ${r.email ?? ''} ${r.telefono ?? ''} ${Object.values(r.datos ?? {}).join(' ')}`.toLowerCase().includes(q)))
   }, [todos, f])
-  const conPdf = filtrados.filter(r => CAMPANAS[r.campana]?.pdf)
+  const conPdf = filtrados.filter(r => campana(r.campana)?.entrega_pdf)
   const semana = filtrados.filter(r => Date.now() - new Date(r.created_at).getTime() < 7 * 864e5).length
   const set = (k: keyof typeof f, v: string) => setF(x => ({ ...x, [k]: v }))
   const hecho = (ok: boolean, msg: string) => { show(ok, msg); if (ok) cargar() }
 
   const columnas: Column<Registro>[] = [
-    { key: 'n', header: 'Nombre', render: r => <><div className="adm-fuerte">{r.nombre}</div><div className="adm-muted adm-peq">{r.email}</div></> },
+    { key: 'n', header: 'Nombre', render: r => <><div className="adm-fuerte">{r.nombre || 'Sin nombre'}</div><div className="adm-muted adm-peq">{r.email ?? r.telefono}</div></> },
     { key: 'c', header: 'Campaña', render: r => nombreCampana(r.campana) },
     { key: 'm', header: 'Medio', render: r => r.medio },
     { key: 'd', header: 'Datos', render: r => Object.values(r.datos ?? {}).slice(0, 2).join(' · ') || <span className="adm-muted">—</span> },
-    { key: 'p', header: 'PDF', render: r => !CAMPANAS[r.campana]?.pdf ? <span className="adm-muted">—</span>
+    { key: 'p', header: 'PDF', render: r => !campana(r.campana)?.entrega_pdf ? <span className="adm-muted">—</span>
       : r.descargas ? <Badge tone="ok">Descargado</Badge> : r.enviado_at ? <Badge tone="info">Enviado</Badge> : <Badge tone="err">Sin enviar</Badge> },
     { key: 'b', header: 'Novedades', render: r => <Novedades r={r} /> },
     { key: 'f', header: 'Registro', render: r => fechaHora(r.created_at) },
@@ -148,10 +150,10 @@ export default function Registros() {
       </KpiGrid>
       <Section title="Registros" actions={<a className="adm-btn peq" href={`${API}?csv=1${f.campana ? `&campana=${f.campana}` : ''}`}>Descargar CSV</a>}>
         <div className="adm-grid" style={{ ['--min' as string]: '180px', gap: 12, marginBottom: 16 }}>
-          <Field label="Buscar"><input className="adm-input" value={f.q} onChange={e => set('q', e.target.value)} placeholder="Nombre, email…" /></Field>
+          <Field label="Buscar"><input className="adm-input" value={f.q} onChange={e => set('q', e.target.value)} placeholder="Nombre, email, teléfono…" /></Field>
           <Field label="Campaña">
             <select className="adm-input" value={f.campana} onChange={e => set('campana', e.target.value)}>
-              <option value="">Todas</option>{Object.entries(CAMPANAS).map(([k, c]) => <option key={k} value={k}>{c.tipo}: {c.nombre}</option>)}
+              <option value="">Todas</option>{campanas.map(c => <option key={c.slug} value={c.slug}>{c.tipo ? `${c.tipo}: ${c.nombre}` : c.nombre}</option>)}
             </select>
           </Field>
           <Field label="Medio">
@@ -167,10 +169,10 @@ export default function Registros() {
       </Section>
       {archivos.length > 0 && (
         <Section title="PDF que se entrega" subtitle="Se descarga desde el enlace personal de cada email.">
-          <div className="adm-stack">{archivos.map(a => <FilaPdf key={a.campana} p={a} alTerminar={hecho} />)}</div>
+          <div className="adm-stack">{archivos.map(a => <FilaPdf key={a.campana} p={a} nombre={nombreCampana(a.campana)} alTerminar={hecho} />)}</div>
         </Section>
       )}
-      {abierto && <Ficha r={abierto} onCerrar={() => setAbierto(null)} onHecho={msg => { setAbierto(null); hecho(true, msg) }} />}
+      {abierto && <Ficha r={abierto} campana={campana(abierto.campana)} onCerrar={() => setAbierto(null)} onHecho={msg => { setAbierto(null); hecho(true, msg) }} />}
     </div>
   )
 }

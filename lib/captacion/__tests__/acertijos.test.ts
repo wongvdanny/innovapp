@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { validarSolicitud } from '../acertijos'
-import { WEBGRATIS, normalizarMedio } from '../config'
+import { WEBGRATIS, aSlug, camposLibres, normalizarMedio } from '../config'
 import { aCsv } from '../csv'
 import { PROMO_SLUG } from '../../promo/config'
 
@@ -26,6 +26,11 @@ describe('captación', () => {
     expect(normalizarMedio('Insta gram<')).toBe('instagram')
     expect(normalizarMedio(undefined)).toBe('directo')
   })
+  it('guarda cualquier campo del formulario como texto, sin los reservados ni los vacíos', () => {
+    expect(camposLibres({ campana: 'x', email: 'a@b.es', website: '', Talla: 'M', acepta: true, gustos: ['a', 'b'], vacio: '', datos: { Edad: 30 } }))
+      .toEqual({ Talla: 'M', acepta: 'Sí', gustos: 'a, b', Edad: '30' })
+  })
+  it('crea identificadores de campaña', () => { expect(aSlug(' ¡Sorteo de Navidad: 2027! ')).toBe('sorteo-de-navidad-2027') })
   it('neutraliza fórmulas en el CSV', () => { expect(aCsv([['=1+1', 'a"b']])).toContain(`"'=1+1";"a""b"`) })
   it('usa el mismo slug que la promo', () => { expect(WEBGRATIS).toBe(PROMO_SLUG) })
 })

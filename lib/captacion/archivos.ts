@@ -4,7 +4,6 @@ import crypto from 'crypto'
 import { prisma } from '../prisma'
 import { FacturacionError } from '../facturacion/errores'
 import { nombreSeguro } from '../newsletter/archivos'
-import { CAMPANAS } from './config'
 
 // PDF que entrega una campaña. Se guarda en storage/captacion (fuera de /public y del repo, que es
 // público): solo se descarga con el enlace personal de cada registro o desde el panel.
@@ -13,7 +12,8 @@ const RAIZ = path.resolve(process.env.CAPTACION_STORAGE_ROOT || path.join(proces
 const err = (m: string) => new FacturacionError('DATOS_INVALIDOS', m)
 
 export async function guardarPdf(campana: string, f: { filepath: string; originalFilename?: string | null; size: number }, usuario: string) {
-  if (!CAMPANAS[campana]?.pdf) throw err('Esta campaña no entrega ningún PDF')
+  const c = await prisma.captacion_campanas.findUnique({ where: { slug: campana } })
+  if (!c?.entrega_pdf) throw err('Esta campaña no entrega ningún PDF')
   const datos = fs.readFileSync(f.filepath)
   if (datos.subarray(0, 5).toString('latin1') !== '%PDF-') throw err('Solo se admiten archivos PDF')
   const ruta = `${campana}-${crypto.randomUUID()}.pdf`

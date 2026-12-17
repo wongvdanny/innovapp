@@ -643,8 +643,9 @@ model captacion_registros {
   id                   String    @id @default(dbgenerated("(gen_random_uuid())::text"))
   campana              String
   medio                String    @default("directo")
-  nombre               String
-  email                String
+  nombre               String?
+  email                String?
+  telefono             String?
   datos                Json      @default("{}")
   novedades            Boolean   @default(false)
   consentimiento_texto String
@@ -656,6 +657,8 @@ model captacion_registros {
   descargado_at        DateTime? @db.Timestamptz(6)
   notas                String?
   created_at           DateTime  @default(now()) @db.Timestamptz(6)
+
+  captacion_campanas   captacion_campanas @relation(fields: [campana], references: [slug], onDelete: Restrict, onUpdate: NoAction)
 
   @@unique([campana, email])
   @@index([created_at(sort: Desc)], map: "captacion_registros_created_idx")
@@ -669,4 +672,18 @@ model captacion_archivos {
   bytes      Int
   subido_por String?
   subido_at  DateTime @default(now()) @db.Timestamptz(6)
+  captacion_campanas captacion_campanas @relation(fields: [campana], references: [slug], onDelete: Restrict, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model captacion_campanas {
+  slug                String                @id
+  nombre              String
+  tipo                String                @default("")
+  activa              Boolean               @default(true)
+  entrega_pdf         Boolean               @default(false)
+  clave               String                @unique
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  captacion_archivos  captacion_archivos?
+  captacion_registros captacion_registros[]
 }

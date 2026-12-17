@@ -635,3 +635,25 @@ export async function sendSolucionario(r: { email: string; nombre: string; token
   })
   if (error) throw new Error(`Resend: ${error.name} — ${error.message}`)
 }
+
+/** PDF de cualquier otra campaña de captación: mismo enlace personal, con el nombre de la campaña. */
+export async function sendPdfCampana(r: { email: string; nombre: string | null; token: string }, campana: string) {
+  const enlace = `${URL_SITIO}/api/captacion/solucionario?t=${r.token}`
+  const saludo = r.nombre ? `Hola, ${r.nombre}:` : 'Hola:'
+  const { error } = await resend.emails.send({
+    from: FROM_NOTIFICACIONES,
+    to: r.email,
+    replyTo: CONTACT_EMAIL,
+    subject: `Tu descarga: ${campana}`,
+    html: `
+    <div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:32px;color:#1e1e1e">
+      <h2 style="font-size:20px;margin:0 0 16px">${escapeHtml(saludo)}</h2>
+      <p style="font-size:15px;line-height:1.7;margin:0">Aquí tienes el PDF de «${escapeHtml(campana)}» que nos pediste.</p>
+      ${botonPromo(enlace, 'Descargar el PDF')}
+      <p style="font-size:12px;color:#6e6862;line-height:1.6;margin:28px 0 0;border-top:1px solid #ebe8e5;padding-top:16px">
+        Si no lo pediste tú, ignora este correo. Responsable: ${escapeHtml(LEGAL_OWNER)} (${escapeHtml(LEGAL_TRADE_NAME)}). Derechos: acceso, rectificación, supresión y otros en ${CONTACT_EMAIL}. <a href="${URL_SITIO}/privacidad" style="color:#6e6862">Política de privacidad</a>.</p>
+    </div>`,
+    text: `${saludo}\n\nAquí tienes el PDF de «${campana}» que nos pediste: ${enlace}\n\nSi no lo pediste tú, ignora este correo.\nResponsable: ${LEGAL_OWNER} (${LEGAL_TRADE_NAME}). Privacidad: ${URL_SITIO}/privacidad\n`,
+  })
+  if (error) throw new Error(`Resend: ${error.name} — ${error.message}`)
+}
