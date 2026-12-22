@@ -261,8 +261,8 @@ export default function AgentesIaWoocommercePage() {
             <p style={{ fontSize: 14, color: 'var(--agentes-texto-2)', lineHeight: 1.7, margin: '0 0 16px' }}>Se conecta a tu tienda WooCommerce y añade un plugin ligero de WordPress para el enlace de pago con acceso automático. Pagos compatibles con Stripe y Redsys.</p>
             <p style={{ fontSize: 14, color: '#4a3f2e', lineHeight: 1.7, margin: 0 }}>
               ¿WooCommerce, WordPress o PHP desactualizados?{' '}
-              <Link href="/desarrollo-prestashop-woocommerce" style={{ color: 'var(--agentes-oro-texto)', fontWeight: 700, textDecoration: 'underline' }}>
-                Te actualizamos la tienda primero →
+              <Link href="/contacto" style={{ color: 'var(--agentes-oro-texto)', fontWeight: 700, textDecoration: 'underline' }}>
+                Escríbenos y vemos tu caso →
               </Link>
             </p>
           </div>
@@ -328,12 +328,6 @@ export default function AgentesIaWoocommercePage() {
           ¿Tu tienda es PrestaShop en vez de WooCommerce?{' '}
           <Link href="/agentes-ia-prestashop" style={{ color: 'var(--agentes-oro)', fontWeight: 700, textDecoration: 'underline' }}>
             Mira la versión para PrestaShop →
-          </Link>
-        </p>
-        <p style={{ fontSize: 13, color: '#97a0ac', marginTop: 10 }}>
-          ¿Necesitas actualizar la tienda o un plugin a medida?{' '}
-          <Link href="/desarrollo-prestashop-woocommerce" style={{ color: 'var(--agentes-oro)', fontWeight: 700, textDecoration: 'underline' }}>
-            Desarrollo y actualización de PrestaShop y WooCommerce →
           </Link>
         </p>
       </section>
