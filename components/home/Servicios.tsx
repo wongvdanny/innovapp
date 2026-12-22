@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Bot, Cloud, Code } from 'lucide-react'
+import { Bot, Cloud, Workflow } from 'lucide-react'
 import Icono from '../Icono'
 import { TARJETAS_SECTOR } from '../../data/sectores'
 
@@ -19,14 +19,12 @@ const SERVICIOS = [
     porSector: true,
   },
   {
-    icono: Code,
-    titulo: 'Desarrollo a medida y e-commerce',
+    icono: Workflow,
+    titulo: 'Automatización e IA para e-commerce',
     subtitulo: 'PrestaShop y WooCommerce',
     texto:
-      'Automatizamos lo repetitivo (presupuestos, seguimientos, pasar datos de un programa a otro) y desarrollamos tiendas, módulos y plugins a medida, migraciones y mantenimiento. Presupuesto detallado antes de empezar.',
+      'Automatizamos lo repetitivo (presupuestos, seguimientos, pasar datos de un programa a otro) y conectamos agentes de IA al catálogo de tu tienda online. Presupuesto detallado antes de empezar.',
     enlaces: [
-      ['/desarrollo/web', 'Desarrollo web a medida'],
-      ['/desarrollo-prestashop-woocommerce', 'Desarrollo PrestaShop y WooCommerce'],
       ['/agentes-ia-prestashop', 'IA para PrestaShop'],
       ['/agentes-ia-woocommerce', 'IA para WooCommerce'],
     ],

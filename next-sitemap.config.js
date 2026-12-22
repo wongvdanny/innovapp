@@ -42,9 +42,7 @@ module.exports = {
       path === '/agentes-ia-peluquerias' ||
       path === '/agentes-ia-clinicas' ||
       path === '/agentes-ia-talleres' ||
-      path === '/agentes-ia-inmobiliarias' ||
-      path === '/desarrollo-prestashop-woocommerce' ||
-      path === '/desarrollo/web'
+      path === '/agentes-ia-inmobiliarias'
     ) priority = 0.9;
     if (path === '/servix' || path === '/gymstack' || path === '/clinicas') priority = 0.8;
 

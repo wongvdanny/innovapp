@@ -23,7 +23,7 @@ const ORGANIZATION_JSONLD = {
   image: 'https://innovapp.es/og-image.png',
   // COPY: la marca se presenta como estudio de automatización e IA (sin número de empleados ni equipo concreto)
   description:
-    'Estudio de automatización e inteligencia artificial: agentes de IA para WhatsApp y teléfono, IA para PrestaShop y WooCommerce, desarrollo, migración y mantenimiento de tiendas online, y productos propios: Servix (TPV para restaurantes) y GymStack (gestión de gimnasios).',
+    'Estudio de automatización e inteligencia artificial: agentes de IA para WhatsApp y teléfono, IA para PrestaShop y WooCommerce, automatización de procesos, y productos propios: Servix (TPV para restaurantes) y GymStack (gestión de gimnasios).',
   email: CONTACT_EMAIL,
   telephone: COMMERCIAL_PHONE_TEL,
   address: { '@type': 'PostalAddress', addressLocality: 'Oviedo', addressRegion: 'Asturias', addressCountry: 'ES' },

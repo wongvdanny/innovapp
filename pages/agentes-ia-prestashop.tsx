@@ -261,8 +261,8 @@ export default function AgentesIaPrestashopPage() {
             <p style={{ fontSize: 14, color: 'var(--agentes-texto-2)', lineHeight: 1.7, margin: '0 0 16px' }}>El módulo se instala desde el panel de PrestaShop como cualquier otro. Pagos compatibles con Stripe y Redsys.</p>
             <p style={{ fontSize: 14, color: '#4a3f2e', lineHeight: 1.7, margin: 0 }}>
               ¿Tu tienda sigue en PrestaShop 1.6?{' '}
-              <Link href="/desarrollo-prestashop-woocommerce" style={{ color: 'var(--agentes-oro-texto)', fontWeight: 700, textDecoration: 'underline' }}>
-                Te la migramos a PrestaShop 8 o 9 →
+              <Link href="/contacto" style={{ color: 'var(--agentes-oro-texto)', fontWeight: 700, textDecoration: 'underline' }}>
+                Escríbenos y vemos tu caso →
               </Link>
             </p>
           </div>
@@ -328,12 +328,6 @@ export default function AgentesIaPrestashopPage() {
           ¿Tu tienda es WooCommerce en vez de PrestaShop?{' '}
           <Link href="/agentes-ia-woocommerce" style={{ color: 'var(--agentes-oro)', fontWeight: 700, textDecoration: 'underline' }}>
             Mira la versión para WooCommerce →
-          </Link>
-        </p>
-        <p style={{ fontSize: 13, color: '#97a0ac', marginTop: 10 }}>
-          ¿Necesitas actualizar la tienda o un módulo a medida?{' '}
-          <Link href="/desarrollo-prestashop-woocommerce" style={{ color: 'var(--agentes-oro)', fontWeight: 700, textDecoration: 'underline' }}>
-            Desarrollo y actualización de PrestaShop y WooCommerce →
           </Link>
         </p>
       </section>

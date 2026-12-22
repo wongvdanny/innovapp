@@ -29,6 +29,8 @@ const nextConfig = {
       { source: '/software-clinicas-dentales', destination: '/clinicas', statusCode: 301 },
       // El panel de la promo es ahora una pestaña de captación (2026-12-17)
       { source: '/admin/promo-webgratis', destination: '/admin/captacion?tab=webgratis', permanent: false },
+      // La sección Desarrollo (hub, desarrollo web y PrestaShop/WooCommerce) se quitó el 2026-12-22
+      ...['/desarrollo', '/desarrollo/web', '/desarrollo-prestashop-woocommerce'].map((source) => ({ source, destination: '/', statusCode: 301 })),
       ...Object.entries(fusiones).flatMap(([destino, origenes]) =>
         origenes.map((o) => ({ source: `/blog/${o}`, destination: `/blog/${destino}`, statusCode: 301 }))
       ),
